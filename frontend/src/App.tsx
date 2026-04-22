@@ -5,7 +5,22 @@ import heroImg from './assets/hero.png'
 import './App.css'
 
 function App() {
-  const [count, setCount] = useState(0)
+
+  const [message, setMessage] = useState('')
+
+  const checkConnection = async () => {
+    try {
+      // NOTE: Use localhost:8000 if running browser-side
+      const response = await fetch('http://localhost:8000/')
+      const data = await response.json()
+      setMessage(`${data.status}: ${data.message}`)
+    } catch (error) {
+      setMessage("Error: Could not reach backend")
+      console.error(error)
+    }
+  }
+
+
 
   return (
     <>
@@ -23,10 +38,13 @@ function App() {
         </div>
         <button
           className="counter"
-          onClick={() => setCount((count) => count + 1)}
+          onClick={checkConnection}
         >
-          Count is {count}
+          Ping Backend
         </button>
+        <div>
+          {message}
+        </div>
       </section>
 
       <div className="ticks"></div>
