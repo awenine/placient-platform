@@ -1,0 +1,18 @@
+# Settings
+.vscode
+
+# Node
+node_modules/
+frontend/dist/
+
+# Python
+venv/
+__pycache__/
+*.pyc
+.env
+
+# Databases
+*.db
+
+# Docker
+.docker-desktop/
