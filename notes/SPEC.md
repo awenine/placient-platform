@@ -109,7 +109,19 @@ All endpoints are prefixed with `/api/v1`.
     -   **Description**: Updates the `notes` of an existing medical report.
     -   **Request Body**: `{ "notes": "..." }`
 
-## 5. Roles & Permissions
+## 5. Design Considerations
+
+### 5.1. Handling Sensitive Health Data
+-   **Transport Security**: All API communication will be secured using HTTPS/SSL to encrypt data in transit.
+-   **Storage Security**: Sensitive data stored in the database will be protected through appropriate access controls and, where feasible, encryption at rest. SQLite itself does not offer native encryption, so a more robust solution would be considered for production deployment if required (e.g., integrating with an encrypted filesystem or migrating to a database with built-in encryption features).
+-   **Auditability**: User actions related to patient records and prescriptions will be logged to provide an audit trail, supporting accountability and compliance.
+
+### 5.2. Scalability and Performance
+-   **Stateless APIs**: The FastAPI backend will be designed to be stateless, allowing for easy horizontal scaling of API instances.
+-   **Database Indexing**: Appropriate database indexes will be applied to frequently queried fields (e.g., `patient_id`, `email`, `created_at` in various tables) to optimize read performance.
+-   **Caching**: For improved performance, a caching layer (e.g., Redis) could be introduced in future iterations to cache frequently accessed, non-sensitive data (e.g., patient lists, user roles) to reduce database load.
+
+## 6. Roles & Permissions
 
 | Action                        | Doctor | Pharmacist | Admin |
 | ----------------------------- | :----: | :--------: | :---: |
@@ -119,7 +131,7 @@ All endpoints are prefixed with `/api/v1`.
 | Edit Prescription Details     |   ✅   |     -      |   -   |
 | Update Prescription to Dispensed|   -    |     ✅     |   -   |
 
-## 6. Frontend Views
+## 7. Frontend Views
 
 -   **Login Page**: A form for users to authenticate using their email and password.
 -   **Patients List Page (Doctor, Admin)**: Displays a paginated list of all patients. Includes UI for searching by name and filtering by gender and age range. Each patient entry links to their details page.
@@ -128,7 +140,7 @@ All endpoints are prefixed with `/api/v1`.
 -   **Add Medical Report Page (Doctor)**: A form for a doctor to add a new medical report for a specific patient. This view may also include a sub-form to add one or more prescriptions related to the report being created.
 -   **Pending Prescriptions Page (Doctor, Pharmacist)**: A dedicated view to list all prescriptions currently in the "Pending" state, with controls for pharmacists to mark them as "Dispensed".
 
-## 7. Initial Seed Data
+## 8. Initial Seed Data
 The database will be seeded with the following users:
 -   **Admin**:
     -   **Name**: "System Admin"
@@ -142,4 +154,3 @@ The database will be seeded with the following users:
     -   **Name**: "Lloyd Pharmacist"
     -   **Email**: `pharmacist@placient.com`
     -   **Password**: `pharma123`
-
