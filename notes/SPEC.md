@@ -121,6 +121,15 @@ All endpoints are prefixed with `/api/v1`.
 -   **Database Indexing**: Appropriate database indexes will be applied to frequently queried fields (e.g., `patient_id`, `email`, `created_at` in various tables) to optimize read performance.
 -   **Caching**: For improved performance, a caching layer (e.g., Redis) could be introduced in future iterations to cache frequently accessed, non-sensitive data (e.g., patient lists, user roles) to reduce database load.
 
+### 5.3. Authentication (JWT)
+-   **Token Generation**: Upon successful login (`POST /auth/token`), a short-lived JSON Web Token (JWT) (e.g., 15 minutes) and a longer-lived refresh token will be issued. The access token will contain the user's `id`, `email`, and `role`.
+-   **API Security**: All protected API endpoints will require a valid JWT to be present in the `Authorization` header as a Bearer token.
+-   **Token Validation**: A backend middleware will be responsible for validating the JWT on each protected request, ensuring its authenticity, expiry, and that the contained user information is valid.
+-   **Role-Based Authorization**: After token validation, the middleware will extract the user's role from the JWT to enforce role-based access control, as defined in Section 6 (Roles & Permissions).
+-   **Token Storage (Frontend)**: Both the access token and refresh token will be securely stored in **HttpOnly cookies** to mitigate Cross-Site Scripting (XSS) attacks.
+-   **Token Expiry & Refresh**: When an access token expires, the frontend will automatically attempt to use the refresh token to obtain a new access token without requiring the user to re-authenticate. The refresh token itself will have a longer lifespan.
+-   **Token Invalidation**: A server-side mechanism will be implemented to invalidate JWTs (both access and refresh tokens) upon explicit user logout or in cases of suspected compromise, ensuring immediate revocation of access.
+
 ## 6. Roles & Permissions
 
 | Action                        | Doctor | Pharmacist | Admin |
