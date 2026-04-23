@@ -140,7 +140,14 @@ All endpoints are prefixed with `/api/v1`.
 | Edit Prescription Details     |   ✅   |     -      |   -   |
 | Update Prescription to Dispensed|   -    |     ✅     |   -   |
 
-## 7. Frontend Views
+## 7. Frontend Design Considerations
+
+-   **Form Validation Feedback**: Inline error messages will be displayed next to form fields for validation feedback.
+-   **Loading States**: Implicit loading indicators, such as spinners, will be displayed during API calls to provide user feedback.
+-   **Styling**: The frontend will use custom CSS for styling, without relying on a specific CSS framework.
+-   **State Management**: React's Context API will be used for managing global state, such as authenticated user information and application-wide settings.
+
+## 8. Frontend Views
 
 -   **Login Page**: A form for users to authenticate using their email and password.
 -   **Patients List Page (Doctor, Admin)**: Displays a paginated list of all patients. Includes UI for searching by name and filtering by gender and age range. Each patient entry links to their details page.
@@ -149,7 +156,7 @@ All endpoints are prefixed with `/api/v1`.
 -   **Add Medical Report Page (Doctor)**: A form for a doctor to add a new medical report for a specific patient. This view may also include a sub-form to add one or more prescriptions related to the report being created.
 -   **Pending Prescriptions Page (Doctor, Pharmacist)**: A dedicated view to list all prescriptions currently in the "Pending" state, with controls for pharmacists to mark them as "Dispensed".
 
-## 8. Initial Seed Data
+## 9. Initial Seed Data
 The database will be seeded with the following users (passwords are pre-hashed for seeding):
 -   **Admin**:
     -   **Name**: "System Admin"
