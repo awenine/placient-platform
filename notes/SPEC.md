@@ -156,7 +156,220 @@ All endpoints are prefixed with `/api/v1`.
 -   **Add Medical Report Page (Doctor)**: A form for a doctor to add a new medical report for a specific patient. This view may also include a sub-form to add one or more prescriptions related to the report being created.
 -   **Pending Prescriptions Page (Doctor, Pharmacist)**: A dedicated view to list all prescriptions currently in the "Pending" state, with controls for pharmacists to mark them as "Dispensed".
 
-## 9. Initial Seed Data
+## 9. Implementation Tasks
+
+### **Phase 1: Database Setup & Initial Backend Infrastructure**
+
+**Task 1: Initialize Database & Basic Models**
+*   **Commit Name:** `feat: Initialize SQLite DB and SQLAlchemy models`
+*   **Description:** Set up the SQLite database and define initial SQLAlchemy/SQLModel models for `User`, `Patient`, `MedicalReport`, `Prescription`, and `DoctorPatientMap` based on `SPEC.md`. Implement the database connection and session management.
+*   **Definition of Done:**
+    *   `backend/database.py` created for DB connection and session.
+    *   `backend/models.py` created with SQLModel/SQLAlchemy definitions for all entities.
+    *   Basic database initialization script exists (e.g., to create tables if they don't exist).
+*   **Verification:**
+    *   Run `python -c "from backend.models import Base; Base.metadata.create_all(engine)"` (or similar) to ensure tables are created without errors.
+    *   Inspect `backend/data/healthcare.db` using a SQLite browser to confirm table schemas.
+
+**Task 2: Implement User CRUD Operations (Admin Only for now)**
+*   **Commit Name:** `feat: Implement basic user CRUD endpoints`
+*   **Description:** Create basic FastAPI endpoints for creating, reading, updating, and deleting `User` entities. For now, these will not have authentication or authorization middleware, assuming an Admin is making direct calls for seeding.
+*   **Definition of Done:**
+    *   FastAPI router for users (`backend/routers/users.py`) created.
+    *   Endpoints for `POST /api/v1/users`, `GET /api/v1/users`, `GET /api/v1/users/:id`, `PATCH /api/v1/users/:id`, `DELETE /api/v1/users/:id` implemented.
+    *   Pydantic schemas for User creation, update, and response created (`backend/schemas.py`).
+*   **Verification:**
+    *   Start the backend (`uvicorn main:app --reload`).
+    *   Use an API client (e.g., Postman, Insomnia, or `curl`) to:
+        *   `POST` a new user.
+        *   `GET` all users and verify the new user is present.
+        *   `GET` the new user by ID.
+        *   `PATCH` the user's name or email.
+        *   `DELETE` the user.
+        *   Confirm all operations return expected data and status codes.
+
+**Task 3: Seed Initial User Data**
+*   **Commit Name:** `feat: Seed initial admin, doctor, and pharmacist users`
+*   **Description:** Create a script or modify the database initialization to automatically seed the initial `Admin`, `Doctor`, and `Pharmacist` users specified in `SPEC.md` using pre-hashed passwords.
+*   **Definition of Done:**
+    *   A seeding mechanism (`backend/initial_data.py` or integrated into `database.py`) populates the `User` table.
+    *   Passwords are appropriately hashed before insertion.
+*   **Verification:**
+    *   Reinitialize the database (if applicable) and restart the backend.
+    *   `GET /api/v1/users` (from previous task) and confirm the three seed users exist with their correct roles and emails.
+
+### **Phase 2: Backend Authentication & Authorization**
+
+**Task 4: Implement JWT Authentication Endpoint**
+*   **Commit Name:** `feat: Implement JWT /auth/token endpoint`
+*   **Description:** Create the `POST /api/v1/auth/token` endpoint to handle user login, verify credentials, and issue short-lived access tokens and longer-lived refresh tokens.
+*   **Definition of Done:**
+    *   `backend/routers/auth.py` created.
+    *   `POST /api/v1/auth/token` endpoint implemented.
+    *   Pydantic schemas for login request and token response.
+    *   Util functions for password hashing/verification and JWT encoding/decoding (`backend/security.py`).
+*   **Verification:**
+    *   Attempt login with correct `admin@placient.com`/`admin123` credentials; expect an access token and refresh token.
+    *   Attempt login with incorrect credentials; expect 401 Unauthorized.
+    *   Verify the structure of the returned JWTs.
+
+**Task 5: Implement JWT Authentication Middleware**
+*   **Commit Name:** `feat: Add JWT authentication middleware to protected endpoints`
+*   **Description:** Develop FastAPI dependency injection to extract and validate JWTs from `Authorization` headers. Protect all current and future API endpoints (except `/auth/token`) using this dependency.
+*   **Definition of Done:**
+    *   `backend/dependencies.py` with `get_current_user` or similar function that validates JWTs.
+    *   All protected endpoints in `backend/routers/users.py` (and any others) updated to use this dependency.
+*   **Verification:**
+    *   Attempt to access a protected user endpoint (`GET /api/v1/users`) without a token; expect 401 Unauthorized.
+    *   Attempt to access a protected user endpoint with a valid token; expect 200 OK and data.
+    *   Attempt to access with an expired or invalid token; expect 401 Unauthorized.
+
+**Task 6: Implement Role-Based Access Control Middleware**
+*   **Commit Name:** `feat: Implement role-based authorization middleware`
+*   **Description:** Extend the authentication middleware to include role-based authorization. Create decorators or dependencies to restrict access to API endpoints based on the `User`'s role as defined in `SPEC.md`'s Roles & Permissions table.
+*   **Definition of Done:**
+    *   Authorization dependencies (e.g., `role_required('doctor')`) created in `backend/dependencies.py`.
+    *   API endpoints updated with correct role requirements (e.g., `POST /api/v1/patients` requires Doctor role).
+*   **Verification:**
+    *   Log in as Admin, Doctor, and Pharmacist users.
+    *   Test each role against all defined API endpoints according to the Roles & Permissions table in `SPEC.md`. Expect 403 Forbidden for unauthorized actions and 200 OK for authorized ones.
+
+### **Phase 3: Backend Core API Endpoints**
+
+**Task 7: Patient API Endpoints**
+*   **Commit Name:** `feat: Implement patient CRUD and DoctorPatientMap logic`
+*   **Description:** Implement `POST /api/v1/patients`, `PATCH /api/v1/patients/:id`, `GET /api/v1/patients` (with pagination, search, filters), and `GET /api/v1/patients/:id` (with nested prescriptions/medical reports). Include logic for `DoctorPatientMap` creation/updates on `POST` and `PATCH` patient requests.
+*   **Definition of Done:**
+    *   `backend/routers/patients.py` created with all specified patient endpoints.
+    *   Pydantic schemas for Patient creation, update, and response (including nested data) in `backend/schemas.py`.
+    *   Database queries and logic for `DoctorPatientMap` creation/update.
+    *   Pagination, search (`name`, `gender`), and filter (`min_age`, `max_age` as discussed) logic for `GET /patients`.
+*   **Verification:**
+    *   Use API client to test all patient endpoints with various data, including valid and invalid `doctor_id` for `POST`/`PATCH`.
+    *   Verify correct `DoctorPatientMap` entries are created/updated in the DB.
+    *   Test pagination and filtering on `GET /patients`.
+    *   Verify `GET /patients/:id` returns patient details along with associated medical reports and prescriptions.
+
+**Task 8: Medical Report API Endpoints**
+*   **Commit Name:** `feat: Implement medical report CRUD endpoints`
+*   **Description:** Implement `POST /api/v1/medical-reports` and `PATCH /api/v1/medical-reports/:id` for creating and updating medical reports.
+*   **Definition of Done:**
+    *   `backend/routers/medical_reports.py` created.
+    *   Pydantic schemas for Medical Report in `backend/schemas.py`.
+*   **Verification:**
+    *   Create a patient.
+    *   Use API client to `POST` a new medical report for that patient.
+    *   `PATCH` the notes of an existing medical report.
+    *   Verify correct data and status codes.
+
+**Task 9: Prescription API Endpoints**
+*   **Commit Name:** `feat: Implement prescription CRUD and status update endpoints`
+*   **Description:** Implement `POST /api/v1/prescriptions`, `PATCH /api/v1/prescriptions/:id` (for updating details or status), and `GET /api/v1/prescriptions` (with pagination and status filter).
+*   **Definition of Done:**
+    *   `backend/routers/prescriptions.py` created.
+    *   Pydantic schemas for Prescription in `backend/schemas.py`.
+    *   Logic for doctors to edit `medicine`/`dosage` (if pending) and pharmacists to change `status` to `Dispensed`.
+*   **Verification:**
+    *   Create a patient and medical report.
+    *   As a Doctor, `POST` a new prescription.
+    *   As a Doctor, `PATCH` the `medicine` and `dosage` of a pending prescription.
+    *   As a Pharmacist, `PATCH` the status of a pending prescription to `Dispensed`.
+    *   Test `GET /api/v1/prescriptions` with different `status` filters and pagination.
+
+### **Phase 4: Frontend Implementation**
+
+**Task 10: Frontend Project Setup & Routing**
+*   **Commit Name:** `feat: Initialize React project and implement basic routing`
+*   **Description:** Set up the React/TypeScript project using Vite, configure basic routing (e.g., using React Router DOM) for the main views (`/login`, `/patients`, `/patients/:id`, `/add-patient`, `/add-medical-report`, `/pending-prescriptions`).
+*   **Definition of Done:**
+    *   Vite React project initialized.
+    *   `package.json` contains necessary dependencies.
+    *   Basic routing configured in `src/App.tsx` or similar.
+    *   Placeholder components for each view created (e.g., `src/pages/LoginPage.tsx`).
+*   **Verification:**
+    *   Run `npm install` and `npm run dev`.
+    *   Navigate to different routes in the browser and confirm the correct placeholder component is rendered for each.
+
+**Task 11: Login Page and JWT Handling**
+*   **Commit Name:** `feat: Implement login page with JWT auth and HttpOnly cookies`
+*   **Description:** Build the login page, integrate with the `POST /api/v1/auth/token` endpoint, and handle the returned JWTs by storing them in HttpOnly cookies as per the spec. Implement basic redirect after successful login.
+*   **Definition of Done:**
+    *   `src/pages/LoginPage.tsx` (or similar) implemented with a login form.
+    *   API call to `/auth/token` implemented.
+    *   Logic to handle HttpOnly cookies for access and refresh tokens.
+    *   User context (e.g., user role) stored and available application-wide.
+    *   Protected routes redirect to login if not authenticated.
+*   **Verification:**
+    *   Attempt login with valid credentials; verify redirection to a protected page and check browser cookies for HttpOnly tokens.
+    *   Attempt login with invalid credentials; verify error message.
+    *   Attempt to navigate directly to a protected route without logging in; verify redirection to login page.
+
+**Task 12: Patient Registration Component**
+*   **Commit Name:** `feat: Implement patient registration component with form validation`
+*   **Description:** Build the "Add Patient" page with a form for patient registration, using React Hook Forms and Zod for validation. Integrate with `POST /api/v1/patients`. Include a field to assign a doctor (which will correspond to a `doctor_id`).
+*   **Definition of Done:**
+    *   `src/pages/AddPatientPage.tsx` (or similar) implemented.
+    *   Form uses React Hook Forms and Zod for validation (name, dob, email, etc.).
+    *   Successful form submission sends data to `POST /api/v1/patients`.
+*   **Verification:**
+    *   As a Doctor, navigate to the "Add Patient" page.
+    *   Test form validation (empty fields, invalid email, etc.).
+    *   Submit a valid patient record with and without assigning a doctor. Verify success message and check the backend to confirm patient and `DoctorPatientMap` entries.
+
+**Task 13: Patient List Component with Search and Filters**
+*   **Commit Name:** `feat: Implement patient list with search, filters, and pagination`
+*   **Description:** Build the "View Patients" page (`/patients`) to display a paginated list of patients. Implement UI for searching by name and filtering by gender and age range. Integrate with `GET /api/v1/patients`.
+*   **Definition of Done:**
+    *   `src/pages/PatientsListPage.tsx` (or similar) implemented.
+    *   UI for search input (name), gender filter (dropdown), and age range filters.
+    *   Pagination controls implemented.
+    *   Fetches and displays patient data from `GET /api/v1/patients`.
+*   **Verification:**
+    *   As a Doctor or Admin, navigate to the "View Patients" page.
+    *   Test search by name, filter by gender, and filter by age range.
+    *   Verify pagination works correctly.
+    *   Confirm only authorized roles can access this page.
+
+**Task 14: Patient Details Component**
+*   **Commit Name:** `feat: Implement patient details page with medical records and prescriptions`
+*   **Description:** Build the "Patient Details" page (`/patients/:id`) to display a single patient's profile information, a list of their historical medical reports, and a list of all their prescriptions. Integrate with `GET /api/v1/patients/:id`.
+*   **Definition of Done:**
+    *   `src/pages/PatientDetailsPage.tsx` (or similar) implemented.
+    *   Displays patient's personal details.
+    *   Lists all associated medical reports and prescriptions.
+*   **Verification:**
+    *   As a Doctor or Admin, navigate to a specific patient's details page.
+    *   Verify all patient information, medical reports, and prescriptions are correctly displayed.
+    *   Confirm only authorized roles can access this page.
+
+**Task 15: Add Medical Report & Prescription Components**
+*   **Commit Name:** `feat: Implement add medical report and prescription components`
+*   **Description:** Build the "Add Medical Record" page, allowing a Doctor to add new medical reports for a patient. Include an option to concurrently add one or more prescriptions linked to this report. Integrate with `POST /api/v1/medical-reports` and `POST /api/v1/prescriptions`.
+*   **Definition of Done:**
+    *   `src/pages/AddMedicalReportPage.tsx` (or similar) implemented.
+    *   Form for medical report notes and consultation time.
+    *   Dynamic forms for adding multiple prescriptions simultaneously (medicine, dosage).
+    *   Integrates with relevant backend endpoints.
+*   **Verification:**
+    *   As a Doctor, navigate to the "Add Medical Record" page for a patient.
+    *   Add a new medical report, with and without an accompanying prescription.
+    *   Verify successful creation via backend checks.
+
+**Task 16: Pending Prescriptions Page and Update Status UI**
+*   **Commit Name:** `feat: Implement pending prescriptions page and status update UI`
+*   **Description:** Build the "Pending Prescriptions" page (`/pending-prescriptions`) to list all prescriptions with `Pending` status. Provide UI for Pharmacists to update a prescription's status to `Dispensed` and for Doctors to update prescription details (medicine, dosage) if pending. Integrate with `GET /api/v1/prescriptions?status=Pending` and `PATCH /api/v1/prescriptions/:id`.
+*   **Definition of Done:**
+    *   `src/pages/PendingPrescriptionsPage.tsx` (or similar) implemented.
+    *   Displays a list of pending prescriptions.
+    *   UI for Pharmacists to change status to "Dispensed".
+    *   UI for Doctors to edit `medicine`/`dosage` for pending prescriptions.
+*   **Verification:**
+    *   As a Doctor, create several pending prescriptions.
+    *   As a Pharmacist, navigate to the "Pending Prescriptions" page and mark one as `Dispensed`. Verify the change.
+    *   As a Doctor, navigate to the "Pending Prescriptions" page and edit the details of a *pending* prescription. Verify the change.
+    *   Ensure proper role-based access to edit/update actions.
+
+## 10. Initial Seed Data
 The database will be seeded with the following users (passwords are pre-hashed for seeding):
 -   **Admin**:
     -   **Name**: "System Admin"
