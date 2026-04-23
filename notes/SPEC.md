@@ -1,0 +1,126 @@
+# Placient Platform - Technical Specification
+
+## 1. Introduction
+This document outlines the technical specification for the Placient Platform, a full-stack healthcare application designed for managing patient health records and prescriptions. The platform will provide role-based access for Doctors, Pharmacists, and Administrators to ensure secure and appropriate handling of sensitive data.
+
+## 2. System Architecture
+The application is built on a containerized, decoupled architecture to ensure scalability and maintainability.
+
+-   **Frontend**: A single-page application (SPA) built with **React** and **TypeScript**.
+    -   **Framework**: Vite
+    -   **UI/Forms**: React Hook Forms for form management and Zod for schema validation.
+-   **Backend**: A RESTful API server built with **Python** and the **FastAPI** framework.
+-   **Database**: A **SQLite** database for data persistence.
+-   **Containerization**: Both the frontend and backend services will be containerized using **Docker** and orchestrated with **Docker Compose**.
+-   **Communication**: The frontend will communicate with the backend via a versioned REST API (`/api/v1`).
+
+## 3. Data Model
+The database will consist of the following entities:
+
+### 3.1. User
+-   `id` (Integer, Primary Key)
+-   `name` (String)
+-   `email` (String, Unique)
+-   `hashed_password` (String)
+-   `role` (Enum: `Doctor`, `Pharmacist`, `Admin`)
+
+### 3.2. Patient
+-   `id` (Integer, Primary Key)
+-   `name` (String)
+-   `dob` (Date)
+-   `gender` (String)
+-   `address` (String)
+-   `email` (String, Unique)
+-   `created_at` (Timestamp, Auto-generated)
+
+### 3.3. MedicalReport
+-   `id` (Integer, Primary Key)
+-   `patient_id` (Integer, Foreign Key -> Patient)
+-   `author_id` (Integer, Foreign Key -> User)
+-   `notes` (Text)
+-   `consultation_time` (Timestamp)
+-   `created_at` (Timestamp, Auto-generated)
+
+### 3.4. Prescription
+-   `id` (Integer, Primary Key)
+-   `patient_id` (Integer, Foreign Key -> Patient)
+-   `report_id` (Integer, Foreign Key -> MedicalReport)
+-   `prescribed_by_id` (Integer, Foreign Key -> User)
+-   `dispensed_by_id` (Integer, Foreign Key -> User, Nullable)
+-   `medicine` (String)
+-   `dosage` (String)
+-   `status` (Enum: `Pending`, `Dispensed`)
+-   `created_at` (Timestamp, Auto-generated)
+
+### 3.5. DoctorPatientMap
+*(Note: API endpoints for managing this entity are out of scope for v1)*
+-   `id` (Integer, Primary Key)
+-   `doctor_id` (Integer, Foreign Key -> User)
+-   `patient_id` (Integer, Foreign Key -> Patient)
+-   `status` (Enum: `Active`, `Discharged`)
+-   `assigned_at` (Timestamp)
+-   `discharged_at` (Timestamp, Nullable)
+
+## 4. API Specification (v1)
+All endpoints are prefixed with `/api/v1`.
+
+### 4.1. Authentication
+-   **`POST /auth/token`**
+    -   **Description**: Authenticates a user and returns a JWT.
+
+### 4.2. Patients
+-   **`POST /patients`**
+    -   **Permission**: Doctor
+    -   **Description**: Creates a new patient record.
+
+-   **`PATCH /patients/:id`**
+    -   **Permission**: Doctor
+    -   **Description**: Updates an existing patient's record.
+
+-   **`GET /patients`**
+    -   **Permission**: Doctor, Admin
+    -   **Description**: Retrieves a paginated and filtered list of patients.
+
+-   **`GET /patients/:id`**
+    -   **Permission**: Doctor, Admin
+    -   **Description**: Retrieves details for a single patient, including all their prescriptions and medical records.
+
+### 4.3. Prescriptions
+-   **`POST /prescriptions`**
+    -   **Permission**: Doctor
+    -   **Description**: Creates a new prescription.
+
+-   **`PATCH /prescriptions/:id`**
+    -   **Permission**: Doctor, Pharmacist
+    -   **Description**: Updates a prescription. Doctors can edit `medicine` and `dosage` if status is `Pending`. Pharmacists can change `status` to `Dispensed`.
+    -   **Request Body**: `{ "medicine": "...", "dosage": "..." }` OR `{ "status": "Dispensed" }`
+
+-   **`GET /prescriptions`**
+    -   **Permission**: Doctor, Pharmacist, Admin
+    -   **Description**: Retrieves a paginated list of prescriptions.
+
+### 4.4. Medical Reports
+-   **`POST /medical-reports`**
+    -   **Permission**: Doctor
+    -   **Description**: Creates a new medical report.
+
+-   **`PATCH /medical-reports/:id`**
+    -   **Permission**: Doctor
+    -   **Description**: Updates the `notes` of an existing medical report.
+    -   **Request Body**: `{ "notes": "..." }`
+
+## 5. Roles & Permissions
+
+| Action                        | Doctor | Pharmacist | Admin |
+| ----------------------------- | :----: | :--------: | :---: |
+| Create/View/Update Patient    |   ✅   |     -      |  ✅(View) |
+| Create/View/Update Medical Report |   ✅   |     -      |  ✅(View) |
+| Create/View Prescription      |   ✅   |     ✅(View)|  ✅(View) |
+| Edit Prescription Details     |   ✅   |     -      |   -   |
+| Update Prescription to Dispensed|   -    |     ✅     |   -   |
+
+## 6. Frontend Views
+(No changes from previous version)
+
+## 7. Initial Seed Data
+(No changes from previous version)
