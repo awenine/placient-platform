@@ -114,3 +114,32 @@ As a Doctor, I want to see a specific patient's details alongside all their pres
 - can view all documents
 - cannot change any documents
 
+## Views
+- a **login** page where users can enter their email and password [all roles]
+- an **add patient** page where a form can create a patient record[doctor]
+- an **add medical record** page where a form creates a new medical record and any related prescriptions [doctor] 
+- a **view patients** page where a filter can find all patients fitting search, featuring a search form at the top and a pagintated list of patients below [doctor, admin]
+- a **patient details** page for a single patient, showing their details, medical records, and prescriptions [doctor, admin]
+- a **pending prescriptions** page showing all pending prescriptions [all roles]
+
+
+## Authentication
+- use JWT
+
+## Initial Seed Data
+- include the following data for 3 users, one of each role:
+    **Admin**:
+    - Name: "System Admin"
+    - Email: `admin@placient.com`
+    - Password: `admin123`
+    - Role: Admin
+    **Doctor**:
+    - Name: "Dr. Smith"
+    - Email: `doctor@placient.com`
+    - Password: `doctor123`
+    - Role: Doctor
+    **Pharmacist**:
+    - Name: "Lloyd Pharmacist"
+    - Email: `pharmacist@placient.com`
+    - Password: `pharma123`
+    - Role: Pharmacist
