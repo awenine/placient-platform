@@ -71,11 +71,11 @@ All endpoints are prefixed with `/api/v1`.
 ### 4.2. Patients
 -   **`POST /patients`**
     -   **Permission**: Doctor
-    -   **Description**: Creates a new patient record.
+    -   **Description**: Creates a new patient record. If a `doctor_id` is provided in the request body, a new `DoctorPatientMap` entry will be created, or an existing one updated if the patient is re-assigned.
 
 -   **`PATCH /patients/:id`**
     -   **Permission**: Doctor
-    -   **Description**: Updates an existing patient's record.
+    -   **Description**: Updates an existing patient's record. If a `doctor_id` is provided in the request body, the `DoctorPatientMap` entry will be updated accordingly (e.g., changing the assigned doctor or marking a previous doctor as discharged).
 
 -   **`GET /patients`**
     -   **Permission**: Doctor, Admin
@@ -120,7 +120,26 @@ All endpoints are prefixed with `/api/v1`.
 | Update Prescription to Dispensed|   -    |     ✅     |   -   |
 
 ## 6. Frontend Views
-(No changes from previous version)
+
+-   **Login Page**: A form for users to authenticate using their email and password.
+-   **Patients List Page (Doctor, Admin)**: Displays a paginated list of all patients. Includes UI for searching by name and filtering by gender and age range. Each patient entry links to their details page.
+-   **Patient Details Page (Doctor, Admin)**: Shows a single patient's profile information, a list of their historical medical reports, and a list of all their prescriptions.
+-   **Add Patient Page (Doctor)**: A form for registering a new patient in the system.
+-   **Add Medical Report Page (Doctor)**: A form for a doctor to add a new medical report for a specific patient. This view may also include a sub-form to add one or more prescriptions related to the report being created.
+-   **Pending Prescriptions Page (Doctor, Pharmacist)**: A dedicated view to list all prescriptions currently in the "Pending" state, with controls for pharmacists to mark them as "Dispensed".
 
 ## 7. Initial Seed Data
-(No changes from previous version)
+The database will be seeded with the following users:
+-   **Admin**:
+    -   **Name**: "System Admin"
+    -   **Email**: `admin@placient.com`
+    -   **Password**: `admin123`
+-   **Doctor**:
+    -   **Name**: "Dr. Smith"
+    -   **Email**: `doctor@placient.com`
+    -   **Password**: `doctor123`
+-   **Pharmacist**:
+    -   **Name**: "Lloyd Pharmacist"
+    -   **Email**: `pharmacist@placient.com`
+    -   **Password**: `pharma123`
+
