@@ -150,16 +150,16 @@ All endpoints are prefixed with `/api/v1`.
 -   **Pending Prescriptions Page (Doctor, Pharmacist)**: A dedicated view to list all prescriptions currently in the "Pending" state, with controls for pharmacists to mark them as "Dispensed".
 
 ## 8. Initial Seed Data
-The database will be seeded with the following users:
+The database will be seeded with the following users (passwords are pre-hashed for seeding):
 -   **Admin**:
     -   **Name**: "System Admin"
     -   **Email**: `admin@placient.com`
-    -   **Password**: `admin123`
+    -   **Hashed Password**: `admin123`
 -   **Doctor**:
     -   **Name**: "Dr. Smith"
     -   **Email**: `doctor@placient.com`
-    -   **Password**: `doctor123`
+    -   **Hashed Password**: `doctor123`
 -   **Pharmacist**:
     -   **Name**: "Lloyd Pharmacist"
     -   **Email**: `pharmacist@placient.com`
-    -   **Password**: `pharma123`
+    -   **Hashed Password**: `pharma123`
