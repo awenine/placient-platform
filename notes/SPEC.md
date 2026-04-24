@@ -369,15 +369,130 @@ All endpoints are prefixed with `/api/v1`.
     *   As a Doctor, navigate to the "Pending Prescriptions" page and edit the details of a *pending* prescription. Verify the change.
     *   Ensure proper role-based access to edit/update actions.
 
-## 10. Initial Seed Data
+### **Phase 4: Frontend Implementation**
+
+**Task 10: Frontend Project Setup & Routing**
+*   **Commit Name:** `feat: Initialize React project and implement basic routing`
+*   **Description:** Set up the React/TypeScript project using Vite, configure basic routing (e.g., using React Router DOM) for the main views (`/login`, `/patients`, `/patients/:id`, `/add-patient`, `/add-medical-report`, `/pending-prescriptions`).
+*   **Definition of Done:**
+    *   Vite React project initialized.
+    *   `package.json` contains necessary dependencies.
+    *   Basic routing configured in `src/App.tsx` or similar.
+    *   Placeholder components for each view created (e.g., `src/pages/LoginPage.tsx`).
+*   **Verification:**
+    *   Run `npm install` and `npm run dev`.
+    *   Navigate to different routes in the browser and confirm the correct placeholder component is rendered for each.
+
+**Task 11: Login Page and JWT Handling**
+*   **Commit Name:** `feat: Implement login page with JWT auth and HttpOnly cookies`
+*   **Description:** Build the login page, integrate with the `POST /api/v1/auth/token` endpoint, and handle the returned JWTs by storing them in HttpOnly cookies as per the spec. Implement basic redirect after successful login.
+*   **Definition of Done:**
+    *   `src/pages/LoginPage.tsx` (or similar) implemented with a login form.
+    *   API call to `/auth/token` implemented.
+    *   Logic to handle HttpOnly cookies for access and refresh tokens.
+    *   User context (e.g., user role) stored and available application-wide.
+    *   Protected routes redirect to login if not authenticated.
+*   **Verification:**
+    *   Attempt login with valid credentials; verify redirection to a protected page and check browser cookies for HttpOnly tokens.
+    *   Attempt login with incorrect credentials; verify error message.
+    *   Attempt to navigate directly to a protected route without logging in; verify redirection to login page.
+
+**Task 12: Patient Registration Component**
+*   **Commit Name:** `feat: Implement patient registration component with form validation`
+*   **Description:** Build the "Add Patient" page with a form for patient registration, using React Hook Forms and Zod for validation. Integrate with `POST /api/v1/patients`. Include a field to assign a doctor (which will correspond to a `doctor_id`).
+*   **Definition of Done:**
+    *   `src/pages/AddPatientPage.tsx` (or similar) implemented.
+    *   Form uses React Hook Forms and Zod for validation (name, dob, email, etc.).
+    *   Successful form submission sends data to `POST /api/v1/patients`.
+*   **Verification:**
+    *   As a Doctor, navigate to the "Add Patient" page.
+    *   Test form validation (empty fields, invalid email, etc.).
+    *   Submit a valid patient record with and without assigning a doctor. Verify success message and check the backend to confirm patient and `DoctorPatientMap` entries.
+
+**Task 13: Patient List Component with Search and Filters**
+*   **Commit Name:** `feat: Implement patient list with search, filters, and pagination`
+*   **Description:** Build the "View Patients" page (`/patients`) to display a paginated list of patients. Implement UI for searching by name and filtering by gender and age range. Integrate with `GET /api/v1/patients`.
+*   **Definition of Done:**
+    *   `src/pages/PatientsListPage.tsx` (or similar) implemented.
+    *   UI for search input (name), gender filter (dropdown), and age range filters.
+    *   Pagination controls implemented.
+    *   Fetches and displays patient data from `GET /api/v1/patients`.
+*   **Verification:**
+    *   As a Doctor or Admin, navigate to the "View Patients" page.
+    *   Test search by name, filter by gender, and filter by age range.
+    *   Verify pagination works correctly.
+    *   Confirm only authorized roles can access this page.
+
+**Task 14: Patient Details Component**
+*   **Commit Name:** `feat: Implement patient details page with medical records and prescriptions`
+*   **Description:** Build the "Patient Details" page (`/patients/:id`) to display a single patient's profile information, a list of their historical medical reports, and a list of all their prescriptions. Integrate with `GET /api/v1/patients/:id`.
+*   **Definition of Done:**
+    *   `src/pages/PatientDetailsPage.tsx` (or similar) implemented.
+    *   Displays patient's personal details.
+    *   Lists all associated medical reports and prescriptions.
+*   **Verification:**
+    *   As a Doctor or Admin, navigate to a specific patient's details page.
+    *   Verify all patient information, medical reports, and prescriptions are correctly displayed.
+    *   Confirm only authorized roles can access this page.
+
+**Task 15: Add Medical Report & Prescription Components**
+*   **Commit Name:** `feat: Implement add medical report and prescription components`
+*   **Description:** Build the "Add Medical Record" page, allowing a Doctor to add new medical reports for a patient. Include an option to concurrently add one or more prescriptions linked to this report. Integrate with `POST /api/v1/medical-reports` and `POST /api/v1/prescriptions`.
+*   **Definition of Done:**
+    *   `src/pages/AddMedicalReportPage.tsx` (or similar) implemented.
+    *   Form for medical report notes and consultation time.
+    *   Dynamic forms for adding multiple prescriptions simultaneously (medicine, dosage).
+    *   Integrates with relevant backend endpoints.
+*   **Verification:**
+    *   As a Doctor, navigate to the "Add Medical Record" page for a patient.
+    *   Add a new medical report, with and without an accompanying prescription.
+    *   Verify successful creation via backend checks.
+
+**Task 16: Pending Prescriptions Page and Update Status UI**
+*   **Commit Name:** `feat: Implement pending prescriptions page and status update UI`
+*   **Description:** Build the "Pending Prescriptions" page (`/pending-prescriptions`) to list all prescriptions with `Pending` status. Provide UI for Pharmacists to update a prescription's status to `Dispensed` and for Doctors to update prescription details (medicine, dosage) if pending. Integrate with `GET /api/v1/prescriptions?status=Pending` and `PATCH /api/v1/prescriptions/:id`.
+*   **Definition of Done:**
+    *   `src/pages/PendingPrescriptionsPage.tsx` (or similar) implemented.
+    *   Displays a list of pending prescriptions.
+    *   UI for Pharmacists to change status to "Dispensed".
+    *   UI for Doctors to edit `medicine`/`dosage` for pending prescriptions.
+*   **Verification:**
+    *   As a Doctor, create several pending prescriptions.
+    *   As a Pharmacist, navigate to the "Pending Prescriptions" page and mark one as `Dispensed`. Verify the change.
+    *   As a Doctor, navigate to the "Pending Prescriptions" page and edit the details of a *pending* prescription. Verify the change.
+    *   Ensure proper role-based access to edit/update actions.
+
+### **Phase 5: Frontend Layout & Navigation**
+
+**Task 17: Implement Sidebar Navigation**
+*   **Commit Name:** `feat: Implement persistent sidebar navigation`
+*   **Description:** Create a permanent, left-positioned sidebar that appears after login and contains role-based navigation links. The main content area should shift to the right to accommodate the sidebar. This will also involve creating a new `/users` page for Admins.
+*   **Definition of Done:**
+    *   A new `Sidebar` component (`frontend/src/components/Sidebar.tsx`) is created.
+    *   The `App.tsx` layout is updated to include the `Sidebar` and a main content area that shifts accordingly.
+    *   The `Sidebar` is only rendered if `isAuthenticated` is true.
+    *   The `Sidebar` displays the following links based on `userRole`:
+        *   **Doctor:** `/patients`, `/add-patient`, `/add-medical-report`, `/pending-prescriptions`.
+        *   **Pharmacist:** `/pending-prescriptions`.
+        *   **Admin:** `/patients`, `/pending-prescriptions`, `/users`.
+    *   A new `/users` page (`frontend/src/pages/UsersListPage.tsx`) is created for Admins to view all users (can be a simple list for now).
+    *   The `App.tsx`'s top navigation bar is removed and its functionality (user info, logout) is moved into the `Sidebar` or a new top bar that complements the sidebar.
+*   **Verification:**
+    *   Log in as a Doctor. Verify the sidebar is visible on the left, the content is shifted, and the correct links are displayed.
+    *   Log in as a Pharmacist. Verify the sidebar is visible with only the "Pending Prescriptions" link.
+    *   Log in as an Admin. Verify the sidebar is visible with the "Patients", "Pending Prescriptions", and "Users" links.
+    *   Navigate to the new `/users` page as an Admin and confirm it loads.
+    *   Verify that navigating to any page (e.g., `/patients`, `/add-patient`) keeps the sidebar visible and the content correctly displayed in the main area.
+    *   Verify the `/login` page does *not* have a sidebar.
+
+## 11. Initial Seed Data
 The database will be seeded with the following users (passwords are pre-hashed for seeding):
 -   **Admin**:
     -   **Name**: "System Admin"
     -   **Email**: `admin@placient.com`
     -   **Hashed Password**: `admin123`
 -   **Doctor**:
-    -   **Name**: "Dr. Smith"
-    -   **Email**: `doctor@placient.com`
+    -   **Name**: "Dr. Smith"\n    -   **Email**: `doctor@placient.com`
     -   **Hashed Password**: `doctor123`
 -   **Pharmacist**:
     -   **Name**: "Lloyd Pharmacist"
