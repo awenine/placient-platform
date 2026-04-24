@@ -4,7 +4,6 @@ anyio==4.13.0
 certifi==2026.2.25
 cffi==2.0.0
 click==8.3.2
-colorama==0.4.6
 cryptography==46.0.7
 dnspython==2.8.0
 email-validator==2.3.0
@@ -44,3 +43,6 @@ uvicorn==0.45.0
 watchfiles==1.1.1
 websockets==16.0
 sqlalchemy
+sqlmodel
+bcrypt
+python-jose[cryptography]
