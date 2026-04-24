@@ -20,10 +20,21 @@ export default function PatientsListPage() {
   const [patients, setPatients] = useState<Patient[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
+  
+  // State for the form inputs
   const [searchName, setSearchName] = useState<string>('');
   const [filterGender, setFilterGender] = useState<string>('');
   const [filterMinAge, setFilterMinAge] = useState<string>('');
   const [filterMaxAge, setFilterMaxAge] = useState<string>('');
+  
+  // State for the active filters, which will trigger the useEffect
+  const [activeFilters, setActiveFilters] = useState({
+    name: '',
+    gender: '',
+    minAge: '',
+    maxAge: '',
+  });
+  
   const [offset, setOffset] = useState<number>(0);
   const [limit, setLimit] = useState<number>(10);
   const [totalCount, setTotalCount] = useState<number>(0);
@@ -37,7 +48,7 @@ export default function PatientsListPage() {
     }
 
     fetchPatients();
-  }, [isAuthenticated, userRole, searchName, filterGender, filterMinAge, filterMaxAge, offset, limit]);
+  }, [isAuthenticated, userRole, activeFilters, offset, limit]); // Depends on activeFilters
 
   const fetchPatients = async () => {
     setLoading(true);
@@ -47,10 +58,10 @@ export default function PatientsListPage() {
       const params = new URLSearchParams();
       params.append('offset', String(offset));
       params.append('limit', String(limit));
-      if (searchName) params.append('name', searchName);
-      if (filterGender) params.append('gender', filterGender);
-      if (filterMinAge) params.append('min_age', filterMinAge);
-      if (filterMaxAge) params.append('max_age', filterMaxAge);
+      if (activeFilters.name) params.append('name', activeFilters.name);
+      if (activeFilters.gender) params.append('gender', activeFilters.gender);
+      if (activeFilters.minAge) params.append('min_age', activeFilters.minAge);
+      if (activeFilters.maxAge) params.append('max_age', activeFilters.maxAge);
 
       const response = await fetch(`/api/v1/patients?${params.toString()}`, { credentials: 'include' });
 
@@ -72,7 +83,12 @@ export default function PatientsListPage() {
   const handleSearchSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     setOffset(0); // Reset offset on new search/filter
-    fetchPatients();
+    setActiveFilters({ // Update activeFilters to trigger the fetch
+      name: searchName,
+      gender: filterGender,
+      minAge: filterMinAge,
+      maxAge: filterMaxAge,
+    });
   };
 
   const handlePageChange = (newOffset: number) => {

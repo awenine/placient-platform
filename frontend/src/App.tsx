@@ -1,47 +1,99 @@
-import React from 'react';
+import { Routes, Route, Navigate } from 'react-router-dom';
 import { useAuth } from './context/AuthContext';
-import { Outlet, Link, useNavigate } from 'react-router-dom';
+import LoginPage from './pages/LoginPage';
+import HomePage from './pages/HomePage'; // Import HomePage
+import PatientsListPage from './pages/PatientsListPage';
+import PatientDetailsPage from './pages/PatientDetailsPage';
+import AddPatientPage from './pages/AddPatientPage';
+import AddMedicalReportPage from './pages/AddMedicalReportPage';
+import PendingPrescriptionsPage from './pages/PendingPrescriptionsPage';
+import UsersListPage from './pages/UsersListPage';
+import Sidebar from './components/Sidebar';
+import './App.css';
 
 function App() {
-  const { isAuthenticated, userRole, logout } = useAuth();
-  const navigate = useNavigate();
+  const { isAuthenticated, userRole, isLoadingAuth } = useAuth();
 
-  const handleLogout = async () => {
-    await logout();
-    navigate('/login');
+  if (isLoadingAuth) {
+    return <div style={{ textAlign: 'center', padding: '50px' }}>Loading...</div>;
+  }
+
+  const PrivateRoute = ({ children, requiredRole }: { children: JSX.Element; requiredRole: string | string[] }) => {
+    if (!isAuthenticated) {
+      return <Navigate to="/login" />;
+    }
+    const roles = Array.isArray(requiredRole) ? requiredRole : [requiredRole];
+    if (userRole && !roles.includes(userRole)) {
+      return <Navigate to="/" />; // Redirect to home if role doesn't match
+    }
+    return children;
   };
 
   return (
-    <div>
-      <nav style={{
-        display: 'flex',
-        justifyContent: 'space-between',
-        padding: '10px 20px',
-        backgroundColor: '#333',
-        color: 'white'
-      }}>
-        <Link to="/" style={{ color: 'white', textDecoration: 'none' }}>Placient Platform</Link>
-        <div>
-          {isAuthenticated ? (
-            <>
-              <span style={{ marginRight: '10px' }}>Welcome, {userRole}</span>
-              <button onClick={handleLogout} style={{
-                backgroundColor: '#dc3545',
-                color: 'white',
-                border: 'none',
-                padding: '8px 12px',
-                borderRadius: '4px',
-                cursor: 'pointer'
-              }}>Logout</button>
-            </>
-          ) : (
-            <Link to="/login" style={{ color: 'white', textDecoration: 'none' }}>Login</Link>
-          )}
-        </div>
-      </nav>
-      {/* This is where your routes will render. The actual routes are in main.tsx */}
-      {/* For now, this App.tsx is just a wrapper for layout/nav. */}
-      <Outlet /> 
+    <div style={{ display: 'flex' }}>
+      {isAuthenticated && <Sidebar />}
+      <main style={{ flexGrow: 1, marginLeft: isAuthenticated ? '250px' : '0' }}>
+        <Routes>
+          <Route path="/login" element={isAuthenticated ? <Navigate to="/" /> : <LoginPage />} />
+          <Route
+            path="/"
+            element={
+              <PrivateRoute requiredRole={['Doctor', 'Pharmacist', 'Admin']}>
+                <HomePage />
+              </PrivateRoute>
+            }
+          />
+          <Route
+            path="/patients"
+            element={
+              <PrivateRoute requiredRole={['Doctor', 'Admin']}>
+                <PatientsListPage />
+              </PrivateRoute>
+            }
+          />
+          <Route
+            path="/patients/:id"
+            element={
+              <PrivateRoute requiredRole={['Doctor', 'Admin']}>
+                <PatientDetailsPage />
+              </PrivateRoute>
+            }
+          />
+          <Route
+            path="/add-patient"
+            element={
+              <PrivateRoute requiredRole="Doctor">
+                <AddPatientPage />
+              </PrivateRoute>
+            }
+          />
+          <Route
+            path="/add-medical-report"
+            element={
+              <PrivateRoute requiredRole="Doctor">
+                <AddMedicalReportPage />
+              </PrivateRoute>
+            }
+          />
+          <Route
+            path="/pending-prescriptions"
+            element={
+              <PrivateRoute requiredRole={['Doctor', 'Pharmacist', 'Admin']}>
+                <PendingPrescriptionsPage />
+              </PrivateRoute>
+            }
+          />
+          <Route
+            path="/users"
+            element={
+              <PrivateRoute requiredRole="Admin">
+                <UsersListPage />
+              </PrivateRoute>
+            }
+          />
+          <Route path="*" element={<Navigate to="/" />} />
+        </Routes>
+      </main>
     </div>
   );
 }

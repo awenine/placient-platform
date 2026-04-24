@@ -91,7 +91,7 @@ def verify_current_token(request: Request, session: Session = Depends(get_sessio
         if user is None or user.email != user_email or str(user.role.value) != user_role:
             raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="User not found or role mismatch")
 
-        return {"isAuthenticated": True, "userRole": user_role, "userId": user_id}
+        return {"isAuthenticated": True, "userRole": user_role, "userId": user_id, "userName": user.name}
     except HTTPException as e:
         raise e
     except Exception as e:
