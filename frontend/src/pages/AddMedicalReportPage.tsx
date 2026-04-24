@@ -20,7 +20,7 @@ interface AddMedicalReportError {
 
 export default function AddMedicalReportPage() {
   const navigate = useNavigate();
-  const { isAuthenticated, userRole, isLoadingAuth, userId } = useAuth(); // Destructure userId
+  const { isAuthenticated, userRole, isLoadingAuth, userId, logout } = useAuth(); // Destructure userId and logout
   const [patientId, setPatientId] = useState<string>('');
   const [notes, setNotes] = useState<string>('');
   const [consultationTime, setConsultationTime] = useState<string>(new Date().toISOString().slice(0, 16)); // Default to current time
@@ -48,6 +48,12 @@ export default function AddMedicalReportPage() {
   const fetchAvailablePatients = async () => {
     try {
       const response = await fetch('/api/v1/patients?limit=9999', { credentials: 'include' });
+      
+      if (response.status === 401) {
+        logout("Session expired");
+        return;
+      }
+
       if (!response.ok) {
         const errorData = await response.json();
         throw new Error(errorData.detail || 'Failed to fetch patients for dropdown');

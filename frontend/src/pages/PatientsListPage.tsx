@@ -41,7 +41,7 @@ export default function PatientsListPage() {
   const [limit, setLimit] = useState<number>(10);
   const [totalCount, setTotalCount] = useState<number>(0);
   const navigate = useNavigate();
-  const { isAuthenticated, userRole } = useAuth();
+  const { isAuthenticated, userRole, logout } = useAuth();
   const { register, handleSubmit, reset } = useForm<FilterFormData>();
 
   useEffect(() => {
@@ -68,6 +68,11 @@ export default function PatientsListPage() {
 
       const response = await fetch(`/api/v1/patients?${params.toString()}`, { credentials: 'include' });
 
+      if (response.status === 401) {
+        logout("Session expired");
+        return;
+      }
+
       if (!response.ok) {
         const errorData: PatientListError = await response.json();
         throw new Error(errorData.detail || 'Failed to fetch patients');
@@ -92,13 +97,7 @@ export default function PatientsListPage() {
     setOffset(newOffset);
   };
 
-  if (loading) {
-    return <div style={{ textAlign: 'center', padding: '20px' }}>Loading patients...</div>;
-  }
-
-  if (error) {
-    return <div style={{ textAlign: 'center', padding: '20px', color: 'red' }}>Error: {error}</div>;
-  }
+  // Removed top-level if (loading) return ...
 
   return (
     <div style={{
@@ -111,6 +110,12 @@ export default function PatientsListPage() {
     }}>
       <h1 style={{ color: '#333', marginBottom: '20px' }}>Patient List</h1>
 
+      {error && (
+        <div style={{ backgroundColor: '#ffebee', color: 'red', padding: '10px', borderRadius: '4px', marginBottom: '20px', width: '100%', maxWidth: '800px', textAlign: 'center' }}>
+          Error: {error}
+        </div>
+      )}
+
       <form onSubmit={handleSubmit(handleSearchSubmit)} style={{
         backgroundColor: '#ffffff',
         padding: '20px',
@@ -118,20 +123,20 @@ export default function PatientsListPage() {
         boxShadow: '0 4px 8px rgba(0, 0, 0, 0.1)',
         width: '100%',
         maxWidth: '800px',
-        marginBottom: '20px',
+        marginBottom: '10px', // Reduced margin to accommodate loading area
         display: 'grid',
         gridTemplateColumns: '1fr 1fr',
         gap: '15px'
       }}>
         <div>
           <label htmlFor="name" style={{ display: 'block', marginBottom: '5px', color: '#555' }}>Search by Name:</label>
-          <input type="text" id="name" {...register('name')}
-                 style={{ width: '100%', padding: '8px', border: '1px solid #ccc', borderRadius: '4px' }} />
+          <input type="text" id="name" {...register('name')} disabled={loading}
+                 style={{ width: '100%', padding: '8px', border: '1px solid #ccc', borderRadius: '4px', opacity: loading ? 0.7 : 1 }} />
         </div>
         <div>
           <label htmlFor="gender" style={{ display: 'block', marginBottom: '5px', color: '#555' }}>Filter by Gender:</label>
-          <select id="gender" {...register('gender')}
-                  style={{ width: '100%', padding: '8px', border: '1px solid #ccc', borderRadius: '4px' }}>
+          <select id="gender" {...register('gender')} disabled={loading}
+                  style={{ width: '100%', padding: '8px', border: '1px solid #ccc', borderRadius: '4px', opacity: loading ? 0.7 : 1 }}>
             <option value="">All</option>
             <option value="Male">Male</option>
             <option value="Female">Female</option>
@@ -140,26 +145,31 @@ export default function PatientsListPage() {
         </div>
         <div>
           <label htmlFor="minAge" style={{ display: 'block', marginBottom: '5px', color: '#555' }}>Min Age:</label>
-          <input type="number" id="minAge" {...register('minAge')}
-                 style={{ width: '100%', padding: '8px', border: '1px solid #ccc', borderRadius: '4px' }} />
+          <input type="number" id="minAge" {...register('minAge')} disabled={loading}
+                 style={{ width: '100%', padding: '8px', border: '1px solid #ccc', borderRadius: '4px', opacity: loading ? 0.7 : 1 }} />
         </div>
         <div>
           <label htmlFor="maxAge" style={{ display: 'block', marginBottom: '5px', color: '#555' }}>Max Age:</label>
-          <input type="number" id="maxAge" {...register('maxAge')}
-                 style={{ width: '100%', padding: '8px', border: '1px solid #ccc', borderRadius: '4px' }} />
+          <input type="number" id="maxAge" {...register('maxAge')} disabled={loading}
+                 style={{ width: '100%', padding: '8px', border: '1px solid #ccc', borderRadius: '4px', opacity: loading ? 0.7 : 1 }} />
         </div>
         <div style={{ gridColumn: '1 / -1', textAlign: 'right' }}>
-          <button type="submit" style={{
-            backgroundColor: '#28a745',
+          <button type="submit" disabled={loading} style={{
+            backgroundColor: loading ? '#85e09c' : '#28a745',
             color: 'white',
             border: 'none',
             padding: '10px 15px',
             borderRadius: '4px',
-            cursor: 'pointer',
+            cursor: loading ? 'not-allowed' : 'pointer',
             fontSize: '16px'
-          }}>Apply Filters</button>
+          }}>{loading ? 'Applying...' : 'Apply Filters'}</button>
         </div>
       </form>
+
+      {/* Dedicated, constant-sized loading area */}
+      <div style={{ minHeight: '24px', marginBottom: '10px', width: '100%', maxWidth: '800px', textAlign: 'center' }}>
+        {loading && <span style={{ color: '#007bff', fontWeight: 'bold' }}>Loading patients...</span>}
+      </div>
 
       <div style={{
         backgroundColor: '#ffffff',

@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { useNavigate, Navigate } from 'react-router-dom';
+import React, { useState, useEffect } from 'react';
+import { useNavigate, Navigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { useForm } from 'react-hook-form';
 
@@ -11,11 +11,21 @@ export default function LoginPage() {
   const [error, setError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState<boolean>(false);
   const navigate = useNavigate();
+  const location = useLocation();
   const { login, isAuthenticated } = useAuth();
   
   const { register, handleSubmit } = useForm();
 
-  if (isAuthenticated) {
+  useEffect(() => {
+    if (location.state?.message) {
+      setError(location.state.message);
+      // Clear the state so it doesn't stay on refresh
+      navigate('/login', { replace: true, state: {} });
+    }
+  }, [location.state, navigate]);
+
+  // Only redirect if authenticated AND there's no incoming error message we need to display
+  if (isAuthenticated && !location.state?.message && !error) {
     return <Navigate to="/" />;
   }
 

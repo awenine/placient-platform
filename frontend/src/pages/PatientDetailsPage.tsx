@@ -42,7 +42,7 @@ interface PatientDetailsError {
 export default function PatientDetailsPage() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
-  const { isAuthenticated, userRole } = useAuth();
+  const { isAuthenticated, userRole, logout } = useAuth();
   const [patient, setPatient] = useState<PatientDetails | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
@@ -63,6 +63,11 @@ export default function PatientDetailsPage() {
     setError(null);
     try {
       const response = await fetch(`/api/v1/patients/${patientId}`, { credentials: 'include' });
+
+      if (response.status === 401) {
+        logout("Session expired");
+        return;
+      }
 
       if (!response.ok) {
         const errorData: PatientDetailsError = await response.json();

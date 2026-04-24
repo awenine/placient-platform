@@ -6,9 +6,9 @@ interface AuthContextType {
   userRole: string | null;
   isLoadingAuth: boolean;
   userId: number | null;
-  userName: string | null; // New: Expose userName
+  userName: string | null;
   login: (accessToken: string) => void;
-  logout: () => void;
+  logout: (message?: string) => void;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -18,10 +18,9 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [userRole, setUserRole] = useState<string | null>(null);
   const [isLoadingAuth, setIsLoadingAuth] = useState<boolean>(true);
   const [userId, setUserId] = useState<number | null>(null);
-  const [userName, setUserName] = useState<string | null>(null); // New: userName state
+  const [userName, setUserName] = useState<string | null>(null);
   const navigate = useNavigate();
 
-  // Function to parse JWT to get user role
   const parseJwt = (token: string) => {
     try {
       const base64Url = token.split('.')[1];
@@ -49,21 +48,21 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         setIsAuthenticated(true);
         setUserRole(data.userRole);
         setUserId(data.userId);
-        setUserName(data.userName); // Set userName from verify-token
+        setUserName(data.userName);
         console.log("AuthContext - Auth verified, userRole:", data.userRole);
       } else {
         console.error("AuthContext - Failed to verify token (non-OK response):", response.status, responseText);
         setIsAuthenticated(false);
         setUserRole(null);
         setUserId(null);
-        setUserName(null); // Clear userName
+        setUserName(null);
       }
     } catch (error) {
       console.error("AuthContext - Failed to verify token (network or parsing error)", error);
       setIsAuthenticated(false);
       setUserRole(null);
       setUserId(null);
-      setUserName(null); // Clear userName
+      setUserName(null);
     } finally {
       setIsLoadingAuth(false);
     }
@@ -79,7 +78,6 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       setIsAuthenticated(true);
       setUserRole(decodedToken.role);
       setUserId(decodedToken.user_id);
-      // Immediately fetch full user details after setting initial state
       checkAuthStatus();
     } else {
       setIsAuthenticated(false);
@@ -89,20 +87,17 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
   };
 
-  const logout = async () => {
+  const logout = async (message?: string) => {
     try {
-      const response = await fetch('/api/v1/auth/logout', { method: 'POST', credentials: 'include' });
-      if (response.ok) {
-        setIsAuthenticated(false);
-        setUserRole(null);
-        setUserId(null);
-        setUserName(null); // Clear userName on logout
-        navigate('/login');
-      } else {
-        console.error("Logout failed on server");
-      }
+      await fetch('/api/v1/auth/logout', { method: 'POST', credentials: 'include' });
     } catch (error) {
       console.error("Error during logout", error);
+    } finally {
+      setIsAuthenticated(false);
+      setUserRole(null);
+      setUserId(null);
+      setUserName(null);
+      navigate('/login', { state: { message } });
     }
   };
 

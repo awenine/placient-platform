@@ -27,7 +27,7 @@ export default function AddPatientPage() {
   const [success, setSuccess] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState<boolean>(false);
   const navigate = useNavigate();
-  const { isAuthenticated, userRole } = useAuth();
+  const { isAuthenticated, userRole, logout } = useAuth();
 
   // Redirect if not authenticated or not a doctor
   if (!isAuthenticated || userRole !== 'Doctor') {
@@ -57,6 +57,11 @@ export default function AddPatientPage() {
         body: JSON.stringify(formData),
         credentials: 'include', // Include cookies with the request
       });
+
+      if (response.status === 401) {
+        logout("Session expired");
+        return;
+      }
 
       if (!response.ok) {
         const errorData: PatientCreateError = await response.json();
