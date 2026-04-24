@@ -1,21 +1,25 @@
 import React, { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, Navigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import { useForm } from 'react-hook-form';
 
 interface LoginError {
   detail: string;
 }
 
 export default function LoginPage() {
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState<boolean>(false);
   const navigate = useNavigate();
-  const { login } = useAuth();
+  const { login, isAuthenticated } = useAuth();
+  
+  const { register, handleSubmit } = useForm();
 
-  const handleSubmit = async (event: React.FormEvent) => {
-    event.preventDefault();
+  if (isAuthenticated) {
+    return <Navigate to="/" />;
+  }
+
+  const onSubmit = async (data: any) => {
     setError(null);
     setIsLoading(true);
 
@@ -26,8 +30,8 @@ export default function LoginPage() {
           'Content-Type': 'application/x-www-form-urlencoded',
         },
         body: new URLSearchParams({
-          username: email,
-          password: password,
+          username: data.email,
+          password: data.password,
         }).toString(),
         credentials: 'include', // Include cookies with the request
       });
@@ -46,11 +50,11 @@ export default function LoginPage() {
         throw new Error(errorDetail);
       }
 
-      const data = await response.json();
+      const responseData = await response.json();
       console.log("Login successful response status:", response.status);
-      console.log("Login successful response data:", data);
-      login(data.access_token);
-      navigate('/patients'); // Redirect to patients list after successful login
+      console.log("Login successful response data:", responseData);
+      login(responseData.access_token);
+      navigate('/'); // Redirect to home page after successful login
     } catch (err: any) {
       setError(err.message || 'An unexpected error occurred');
     } finally {
@@ -80,15 +84,13 @@ export default function LoginPage() {
           color: '#333', 
           marginBottom: '30px' 
         }}>Login</h1>
-        <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column' }}>
+        <form onSubmit={handleSubmit(onSubmit)} style={{ display: 'flex', flexDirection: 'column' }}>
           <div style={{ marginBottom: '15px' }}>
             <label htmlFor="email" style={{ display: 'block', marginBottom: '5px', color: '#555' }}>Email:</label>
             <input
               type="email"
               id="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              required
+              {...register("email", { required: true })}
               style={{ 
                 width: '100%', 
                 padding: '10px', 
@@ -103,9 +105,7 @@ export default function LoginPage() {
             <input
               type="password"
               id="password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              required
+              {...register("password", { required: true })}
               style={{ 
                 width: '100%', 
                 padding: '10px', 
