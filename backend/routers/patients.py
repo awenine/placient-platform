@@ -31,7 +31,7 @@ def read_patients(
     session: Session = Depends(get_session),
     current_user: User = Depends(get_current_user), # Accessible by Doctor and Admin
     offset: int = 0,
-    limit: int = Query(default=100, le=10000),
+    limit: int = Query(default=20, le=10000),
     name: Optional[str] = None,
     gender: Optional[str] = None,
     min_age: Optional[int] = None,
