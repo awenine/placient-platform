@@ -1,0 +1,10 @@
+:root {
+  --background-main: #F9F7F2;
+  --background-page: #f0f2f5;
+  --text-primary: #1B264F;
+  --text-secondary: #4A5568;
+  --primary-ui: #8DA8E0;
+  --action-primary: #ACE8BC;
+  --action-accent: #BD7C28;
+  --action-destructive: #E26D5C;
+}

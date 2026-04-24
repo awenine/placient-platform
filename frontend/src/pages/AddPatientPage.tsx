@@ -91,10 +91,10 @@ export default function AddPatientPage() {
       alignItems: 'center', 
       justifyContent: 'center', 
       minHeight: '100vh', 
-      backgroundColor: '#f0f2f5' 
+      backgroundColor: 'var(--background-page)' 
     }}>
       <div style={{ 
-        backgroundColor: '#ffffff', 
+        backgroundColor: 'var(--background-main)', 
         padding: '40px', 
         borderRadius: '8px', 
         boxShadow: '0 4px 8px rgba(0, 0, 0, 0.1)', 
@@ -103,24 +103,24 @@ export default function AddPatientPage() {
       }}>
         <h1 style={{ 
           textAlign: 'center', 
-          color: '#333', 
+          color: 'var(--text-primary)', 
           marginBottom: '30px' 
         }}>Add New Patient</h1>
         <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column' }}>
           <div style={{ marginBottom: '15px' }}>
-            <label htmlFor="name" style={{ display: 'block', marginBottom: '5px', color: '#555' }}>Name:</label>
+            <label htmlFor="name" style={{ display: 'block', marginBottom: '5px', color: 'var(--text-secondary)' }}>Name:</label>
             <input type="text" id="name" value={formData.name} onChange={handleChange} required 
-                   style={{ width: '100%', padding: '10px', border: '1px solid #ccc', borderRadius: '4px', boxSizing: 'border-box' }} />
+                   style={{ width: '100%', padding: '10px', border: '1px solid var(--text-secondary)', borderRadius: '4px', boxSizing: 'border-box' }} />
           </div>
           <div style={{ marginBottom: '15px' }}>
-            <label htmlFor="dob" style={{ display: 'block', marginBottom: '5px', color: '#555' }}>Date of Birth:</label>
+            <label htmlFor="dob" style={{ display: 'block', marginBottom: '5px', color: 'var(--text-secondary)' }}>Date of Birth:</label>
             <input type="date" id="dob" value={formData.dob} onChange={handleChange} required 
-                   style={{ width: '100%', padding: '10px', border: '1px solid #ccc', borderRadius: '4px', boxSizing: 'border-box' }} />
+                   style={{ width: '100%', padding: '10px', border: '1px solid var(--text-secondary)', borderRadius: '4px', boxSizing: 'border-box' }} />
           </div>
           <div style={{ marginBottom: '15px' }}>
-            <label htmlFor="gender" style={{ display: 'block', marginBottom: '5px', color: '#555' }}>Gender:</label>
+            <label htmlFor="gender" style={{ display: 'block', marginBottom: '5px', color: 'var(--text-secondary)' }}>Gender:</label>
             <select id="gender" value={formData.gender} onChange={handleChange} required
-                    style={{ width: '100%', padding: '10px', border: '1px solid #ccc', borderRadius: '4px', boxSizing: 'border-box' }}>
+                    style={{ width: '100%', padding: '10px', border: '1px solid var(--text-secondary)', borderRadius: '4px', boxSizing: 'border-box' }}>
               <option value="">Select Gender</option>
               <option value="Male">Male</option>
               <option value="Female">Female</option>
@@ -128,22 +128,22 @@ export default function AddPatientPage() {
             </select>
           </div>
           <div style={{ marginBottom: '15px' }}>
-            <label htmlFor="address" style={{ display: 'block', marginBottom: '5px', color: '#555' }}>Address:</label>
+            <label htmlFor="address" style={{ display: 'block', marginBottom: '5px', color: 'var(--text-secondary)' }}>Address:</label>
             <input type="text" id="address" value={formData.address} onChange={handleChange} required 
-                   style={{ width: '100%', padding: '10px', border: '1px solid #ccc', borderRadius: '4px', boxSizing: 'border-box' }} />
+                   style={{ width: '100%', padding: '10px', border: '1px solid var(--text-secondary)', borderRadius: '4px', boxSizing: 'border-box' }} />
           </div>
           <div style={{ marginBottom: '20px' }}>
-            <label htmlFor="email" style={{ display: 'block', marginBottom: '5px', color: '#555' }}>Email:</label>
+            <label htmlFor="email" style={{ display: 'block', marginBottom: '5px', color: 'var(--text-secondary)' }}>Email:</label>
             <input type="email" id="email" value={formData.email} onChange={handleChange} required 
-                   style={{ width: '100%', padding: '10px', border: '1px solid #ccc', borderRadius: '4px', boxSizing: 'border-box' }} />
+                   style={{ width: '100%', padding: '10px', border: '1px solid var(--text-secondary)', borderRadius: '4px', boxSizing: 'border-box' }} />
           </div>
           {error && (
-            <div style={{ color: 'red', marginBottom: '15px', textAlign: 'center' }}>
+            <div style={{ color: 'var(--action-destructive)', marginBottom: '15px', textAlign: 'center' }}>
               {error}
             </div>
           )}
           {success && (
-            <div style={{ color: 'green', marginBottom: '15px', textAlign: 'center' }}>
+            <div style={{ color: 'var(--action-primary)', marginBottom: '15px', textAlign: 'center' }}>
               {success}
             </div>
           )}
@@ -151,8 +151,8 @@ export default function AddPatientPage() {
             type="submit" 
             disabled={isLoading} 
             style={{ 
-              backgroundColor: isLoading ? '#a0c8ff' : '#007bff', 
-              color: 'white', 
+              backgroundColor: isLoading ? 'var(--action-accent)' : 'var(--action-primary)', 
+              color: 'var(--text-primary)', 
               padding: '12px 20px', 
               border: 'none', 
               borderRadius: '4px', 

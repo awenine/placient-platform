@@ -101,11 +101,11 @@ export default function PatientDetailsPage() {
       flexDirection: 'column',
       alignItems: 'center',
       padding: '20px',
-      backgroundColor: '#f0f2f5',
+      backgroundColor: 'var(--background-page)',
       minHeight: '100vh'
     }}>
       <div style={{
-        backgroundColor: '#ffffff',
+        backgroundColor: 'var(--background-main)',
         padding: '30px',
         borderRadius: '8px',
         boxShadow: '0 4px 8px rgba(0, 0, 0, 0.1)',
@@ -113,7 +113,7 @@ export default function PatientDetailsPage() {
         maxWidth: '800px',
         marginBottom: '20px'
       }}>
-        <h1 style={{ color: '#333', marginBottom: '20px', textAlign: 'center' }}>Patient Details: {patient.name}</h1>
+        <h1 style={{ color: 'var(--text-primary)', marginBottom: '20px', textAlign: 'center' }}>Patient Details: {patient.name}</h1>
         <div style={{ marginBottom: '15px' }}>
           <p><strong>ID:</strong> {patient.id}</p>
           <p><strong>Email:</strong> {patient.email}</p>
@@ -123,11 +123,11 @@ export default function PatientDetailsPage() {
           <p><strong>Created At:</strong> {new Date(patient.created_at).toLocaleString()}</p>
         </div>
 
-        <h2 style={{ color: '#333', marginTop: '30px', marginBottom: '15px' }}>Medical Reports</h2>
+        <h2 style={{ color: 'var(--text-primary)', marginTop: '30px', marginBottom: '15px' }}>Medical Reports</h2>
         {patient.medical_reports.length > 0 ? (
-          <div style={{ border: '1px solid #ddd', borderRadius: '4px', maxHeight: '300px', overflowY: 'auto' }}>
+          <div style={{ border: '1px solid var(--text-secondary)', borderRadius: '4px', maxHeight: '300px', overflowY: 'auto' }}>
             {patient.medical_reports.map((report) => (
-              <div key={report.id} style={{ padding: '15px', borderBottom: '1px solid #eee', backgroundColor: '#f9f9f9' }}>
+              <div key={report.id} style={{ padding: '15px', borderBottom: '1px solid #eee', backgroundColor: 'var(--background-main)' }}>
                 <p><strong>Report ID:</strong> {report.id}</p>
                 <p><strong>Consultation Time:</strong> {new Date(report.consultation_time).toLocaleString()}</p>
                 <p><strong>Notes:</strong> {report.notes}</p>
@@ -139,11 +139,11 @@ export default function PatientDetailsPage() {
           <p>No medical reports found for this patient.</p>
         )}
 
-        <h2 style={{ color: '#333', marginTop: '30px', marginBottom: '15px' }}>Prescriptions</h2>
+        <h2 style={{ color: 'var(--text-primary)', marginTop: '30px', marginBottom: '15px' }}>Prescriptions</h2>
         {patient.prescriptions.length > 0 ? (
-          <div style={{ border: '1px solid #ddd', borderRadius: '4px', maxHeight: '300px', overflowY: 'auto' }}>
+          <div style={{ border: '1px solid var(--text-secondary)', borderRadius: '4px', maxHeight: '300px', overflowY: 'auto' }}>
             {patient.prescriptions.map((prescription) => (
-              <div key={prescription.id} style={{ padding: '15px', borderBottom: '1px solid #eee', backgroundColor: '#f9f9f9' }}>
+              <div key={prescription.id} style={{ padding: '15px', borderBottom: '1px solid #eee', backgroundColor: 'var(--background-main)' }}>
                 <p><strong>Prescription ID:</strong> {prescription.id}</p>
                 <p><strong>Medicine:</strong> {prescription.medicine}</p>
                 <p><strong>Dosage:</strong> {prescription.dosage}</p>

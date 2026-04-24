@@ -105,19 +105,19 @@ export default function PatientsListPage() {
       flexDirection: 'column',
       alignItems: 'center',
       padding: '20px',
-      backgroundColor: '#f0f2f5',
+      backgroundColor: 'var(--background-page)',
       minHeight: '100vh'
     }}>
-      <h1 style={{ color: '#333', marginBottom: '20px' }}>Patient List</h1>
+      <h1 style={{ color: 'var(--text-primary)', marginBottom: '20px' }}>Patient List</h1>
 
       {error && (
-        <div style={{ backgroundColor: '#ffebee', color: 'red', padding: '10px', borderRadius: '4px', marginBottom: '20px', width: '100%', maxWidth: '800px', textAlign: 'center' }}>
+        <div style={{ backgroundColor: 'var(--action-destructive)', color: 'var(--background-main)', padding: '10px', borderRadius: '4px', marginBottom: '20px', width: '100%', maxWidth: '800px', textAlign: 'center' }}>
           Error: {error}
         </div>
       )}
 
       <form onSubmit={handleSubmit(handleSearchSubmit)} style={{
-        backgroundColor: '#ffffff',
+        backgroundColor: 'var(--background-main)',
         padding: '20px',
         borderRadius: '8px',
         boxShadow: '0 4px 8px rgba(0, 0, 0, 0.1)',
@@ -129,14 +129,14 @@ export default function PatientsListPage() {
         gap: '15px'
       }}>
         <div>
-          <label htmlFor="name" style={{ display: 'block', marginBottom: '5px', color: '#555' }}>Search by Name:</label>
+          <label htmlFor="name" style={{ display: 'block', marginBottom: '5px', color: 'var(--text-secondary)' }}>Search by Name:</label>
           <input type="text" id="name" {...register('name')} disabled={loading}
-                 style={{ width: '100%', padding: '8px', border: '1px solid #ccc', borderRadius: '4px', opacity: loading ? 0.7 : 1 }} />
+                 style={{ width: '100%', padding: '8px', border: '1px solid var(--text-secondary)', borderRadius: '4px', opacity: loading ? 0.7 : 1 }} />
         </div>
         <div>
-          <label htmlFor="gender" style={{ display: 'block', marginBottom: '5px', color: '#555' }}>Filter by Gender:</label>
+          <label htmlFor="gender" style={{ display: 'block', marginBottom: '5px', color: 'var(--text-secondary)' }}>Filter by Gender:</label>
           <select id="gender" {...register('gender')} disabled={loading}
-                  style={{ width: '100%', padding: '8px', border: '1px solid #ccc', borderRadius: '4px', opacity: loading ? 0.7 : 1 }}>
+                  style={{ width: '100%', padding: '8px', border: '1px solid var(--text-secondary)', borderRadius: '4px', opacity: loading ? 0.7 : 1 }}>
             <option value="">All</option>
             <option value="Male">Male</option>
             <option value="Female">Female</option>
@@ -144,19 +144,19 @@ export default function PatientsListPage() {
           </select>
         </div>
         <div>
-          <label htmlFor="minAge" style={{ display: 'block', marginBottom: '5px', color: '#555' }}>Min Age:</label>
+          <label htmlFor="minAge" style={{ display: 'block', marginBottom: '5px', color: 'var(--text-secondary)' }}>Min Age:</label>
           <input type="number" id="minAge" {...register('minAge')} disabled={loading}
-                 style={{ width: '100%', padding: '8px', border: '1px solid #ccc', borderRadius: '4px', opacity: loading ? 0.7 : 1 }} />
+                 style={{ width: '100%', padding: '8px', border: '1px solid var(--text-secondary)', borderRadius: '4px', opacity: loading ? 0.7 : 1 }} />
         </div>
         <div>
-          <label htmlFor="maxAge" style={{ display: 'block', marginBottom: '5px', color: '#555' }}>Max Age:</label>
+          <label htmlFor="maxAge" style={{ display: 'block', marginBottom: '5px', color: 'var(--text-secondary)' }}>Max Age:</label>
           <input type="number" id="maxAge" {...register('maxAge')} disabled={loading}
-                 style={{ width: '100%', padding: '8px', border: '1px solid #ccc', borderRadius: '4px', opacity: loading ? 0.7 : 1 }} />
+                 style={{ width: '100%', padding: '8px', border: '1px solid var(--text-secondary)', borderRadius: '4px', opacity: loading ? 0.7 : 1 }} />
         </div>
         <div style={{ gridColumn: '1 / -1', textAlign: 'right' }}>
           <button type="submit" disabled={loading} style={{
-            backgroundColor: loading ? '#85e09c' : '#28a745',
-            color: 'white',
+            backgroundColor: loading ? 'var(--action-accent)' : 'var(--action-primary)',
+            color: 'var(--text-primary)',
             border: 'none',
             padding: '10px 15px',
             borderRadius: '4px',
@@ -168,11 +168,11 @@ export default function PatientsListPage() {
 
       {/* Dedicated, constant-sized loading area */}
       <div style={{ minHeight: '24px', marginBottom: '10px', width: '100%', maxWidth: '800px', textAlign: 'center' }}>
-        {loading && <span style={{ color: '#007bff', fontWeight: 'bold' }}>Loading patients...</span>}
+        {loading && <span style={{ color: 'var(--primary-ui)', fontWeight: 'bold' }}>Loading patients...</span>}
       </div>
 
       <div style={{
-        backgroundColor: '#ffffff',
+        backgroundColor: 'var(--background-main)',
         padding: '20px',
         borderRadius: '8px',
         boxShadow: '0 4px 8px rgba(0, 0, 0, 0.1)',
@@ -199,8 +199,8 @@ export default function PatientsListPage() {
                 <td style={{ padding: '10px', border: '1px solid #ddd' }}>
                   <button onClick={() => navigate(`/patients/${patient.id}`)} 
                           style={{
-                            backgroundColor: '#007bff',
-                            color: 'white',
+                            backgroundColor: 'var(--primary-ui)',
+                            color: 'var(--background-main)',
                             border: 'none',
                             padding: '5px 10px',
                             borderRadius: '4px',
@@ -224,8 +224,8 @@ export default function PatientsListPage() {
             onClick={() => handlePageChange(offset - limit)} 
             disabled={offset === 0 || loading}
             style={{
-              backgroundColor: offset === 0 || loading ? '#ccc' : '#007bff',
-              color: 'white',
+              backgroundColor: offset === 0 || loading ? '#ccc' : 'var(--primary-ui)',
+              color: 'var(--background-main)',
               border: 'none',
               padding: '10px 15px',
               borderRadius: '4px',
@@ -239,8 +239,8 @@ export default function PatientsListPage() {
             onClick={() => handlePageChange(offset + limit)} 
             disabled={offset + limit >= totalCount || loading}
             style={{
-              backgroundColor: offset + limit >= totalCount || loading ? '#ccc' : '#007bff',
-              color: 'white',
+              backgroundColor: offset + limit >= totalCount || loading ? '#ccc' : 'var(--primary-ui)',
+              color: 'var(--background-main)',
               border: 'none',
               padding: '10px 15px',
               borderRadius: '4px',

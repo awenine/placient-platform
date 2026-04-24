@@ -2,11 +2,6 @@ import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 
-interface Patient {
-  id: number;
-  name: string;
-}
-
 interface Prescription {
   id: number;
   patient_id: number;
@@ -25,13 +20,13 @@ interface PendingPrescriptionError {
 
 export default function PendingPrescriptionsPage() {
   const navigate = useNavigate();
-  const { isAuthenticated, userRole, isLoadingAuth } = useAuth(); // Destructure isLoadingAuth
+  const { isAuthenticated, userRole, isLoadingAuth, logout } = useAuth();
   const [pendingPrescriptions, setPendingPrescriptions] = useState<Prescription[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    if (isLoadingAuth) { // Wait for auth to load
+    if (isLoadingAuth) {
       return;
     }
     if (!isAuthenticated || (userRole !== 'Doctor' && userRole !== 'Pharmacist' && userRole !== 'Admin')) {
@@ -46,12 +41,16 @@ export default function PendingPrescriptionsPage() {
     setError(null);
     try {
       const response = await fetch('/api/v1/prescriptions?status=Pending', { credentials: 'include' });
+      if (response.status === 401) {
+        logout("Session expired");
+        return;
+      }
       if (!response.ok) {
         const errorData: PendingPrescriptionError = await response.json();
         throw new Error(errorData.detail || 'Failed to fetch pending prescriptions');
       }
       const data = await response.json();
-      setPendingPrescriptions(data.prescriptions); // Correctly extract from paginated response
+      setPendingPrescriptions(data.prescriptions);
     } catch (err: any) {
       console.error("Error fetching pending prescriptions:", err);
       setError(err.message || 'An unexpected error occurred while fetching pending prescriptions');
@@ -70,14 +69,16 @@ export default function PendingPrescriptionsPage() {
           'Content-Type': 'application/json',
         },
         body: JSON.stringify(updateData),
-        credentials: 'include', // Include cookies with the request
+        credentials: 'include',
       });
-
+      if (response.status === 401) {
+        logout("Session expired");
+        return;
+      }
       if (!response.ok) {
         const errorData: PendingPrescriptionError = await response.json();
         throw new Error(errorData.detail || 'Failed to update prescription');
       }
-      // Refresh the list after successful update
       fetchPendingPrescriptions();
     } catch (err: any) {
       console.error("Error updating prescription:", err);
@@ -92,7 +93,7 @@ export default function PendingPrescriptionsPage() {
   }
 
   if (error) {
-    return <div style={{ textAlign: 'center', padding: '20px', color: 'red' }}>Error: {error}</div>;
+    return <div style={{ textAlign: 'center', padding: '20px', color: 'var(--action-destructive)' }}>Error: {error}</div>;
   }
 
   return (
@@ -101,11 +102,11 @@ export default function PendingPrescriptionsPage() {
       flexDirection: 'column',
       alignItems: 'center',
       padding: '20px',
-      backgroundColor: '#f0f2f5',
+      backgroundColor: 'var(--background-page)',
       minHeight: '100vh'
     }}>
       <div style={{
-        backgroundColor: '#ffffff',
+        backgroundColor: 'var(--background-main)',
         padding: '30px',
         borderRadius: '8px',
         boxShadow: '0 4px 8px rgba(0, 0, 0, 0.1)',
@@ -113,7 +114,7 @@ export default function PendingPrescriptionsPage() {
         maxWidth: '800px',
         marginBottom: '20px'
       }}>
-        <h1 style={{ color: '#333', marginBottom: '20px', textAlign: 'center' }}>Pending Prescriptions</h1>
+        <h1 style={{ color: 'var(--text-primary)', marginBottom: '20px', textAlign: 'center' }}>Pending Prescriptions</h1>
 
         {pendingPrescriptions.length > 0 ? (
           <table style={{ width: '100%', borderCollapse: 'collapse', marginBottom: '20px' }}>
@@ -139,8 +140,8 @@ export default function PendingPrescriptionsPage() {
                     {userRole === 'Pharmacist' && prescription.status === 'Pending' && (
                       <button onClick={() => handleUpdatePrescription(prescription.id, { status: 'Dispensed' })}
                               style={{
-                                backgroundColor: '#007bff',
-                                color: 'white',
+                                backgroundColor: 'var(--action-primary)',
+                                color: 'var(--text-primary)',
                                 border: 'none',
                                 padding: '5px 10px',
                                 borderRadius: '4px',
@@ -151,10 +152,10 @@ export default function PendingPrescriptionsPage() {
                       </button>
                     )}
                     {userRole === 'Doctor' && prescription.status === 'Pending' && (
-                      <button onClick={() => navigate(`/edit-prescription/${prescription.id}`)} // Placeholder for edit page
+                      <button onClick={() => alert("Edit functionality not yet implemented.")}
                               style={{
-                                backgroundColor: '#ffc107',
-                                color: '#333',
+                                backgroundColor: 'var(--action-accent)',
+                                color: 'var(--text-primary)',
                                 border: 'none',
                                 padding: '5px 10px',
                                 borderRadius: '4px',

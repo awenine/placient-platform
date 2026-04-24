@@ -79,10 +79,10 @@ export default function LoginPage() {
       alignItems: 'center', 
       justifyContent: 'center', 
       minHeight: '100vh', 
-      backgroundColor: '#f0f2f5' 
+      backgroundColor: 'var(--background-page)' 
     }}>
       <div style={{ 
-        backgroundColor: '#ffffff', 
+        backgroundColor: 'var(--background-main)', 
         padding: '40px', 
         borderRadius: '8px', 
         boxShadow: '0 4px 8px rgba(0, 0, 0, 0.1)', 
@@ -91,12 +91,12 @@ export default function LoginPage() {
       }}>
         <h1 style={{ 
           textAlign: 'center', 
-          color: '#333', 
+          color: 'var(--text-primary)', 
           marginBottom: '30px' 
         }}>Login</h1>
         <form onSubmit={handleSubmit(onSubmit)} style={{ display: 'flex', flexDirection: 'column' }}>
           <div style={{ marginBottom: '15px' }}>
-            <label htmlFor="email" style={{ display: 'block', marginBottom: '5px', color: '#555' }}>Email:</label>
+            <label htmlFor="email" style={{ display: 'block', marginBottom: '5px', color: 'var(--text-secondary)' }}>Email:</label>
             <input
               type="email"
               id="email"
@@ -104,14 +104,14 @@ export default function LoginPage() {
               style={{ 
                 width: '100%', 
                 padding: '10px', 
-                border: '1px solid #ccc', 
+                border: '1px solid var(--text-secondary)', 
                 borderRadius: '4px', 
                 boxSizing: 'border-box' 
               }}
             />
           </div>
           <div style={{ marginBottom: '20px' }}>
-            <label htmlFor="password" style={{ display: 'block', marginBottom: '5px', color: '#555' }}>Password:</label>
+            <label htmlFor="password" style={{ display: 'block', marginBottom: '5px', color: 'var(--text-secondary)' }}>Password:</label>
             <input
               type="password"
               id="password"
@@ -119,14 +119,14 @@ export default function LoginPage() {
               style={{ 
                 width: '100%', 
                 padding: '10px', 
-                border: '1px solid #ccc', 
+                border: '1px solid var(--text-secondary)', 
                 borderRadius: '4px', 
                 boxSizing: 'border-box' 
               }}
             />
           </div>
           {error && (
-            <div style={{ color: 'red', marginBottom: '15px', textAlign: 'center' }}>
+            <div style={{ color: 'var(--action-destructive)', marginBottom: '15px', textAlign: 'center' }}>
               {error}
             </div>
           )}
@@ -134,8 +134,8 @@ export default function LoginPage() {
             type="submit" 
             disabled={isLoading} 
             style={{ 
-              backgroundColor: isLoading ? '#a0c8ff' : '#007bff', 
-              color: 'white', 
+              backgroundColor: isLoading ? 'var(--action-accent)' : 'var(--action-primary)', 
+              color: 'var(--text-primary)', 
               padding: '12px 20px', 
               border: 'none', 
               borderRadius: '4px', 
