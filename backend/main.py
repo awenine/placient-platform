@@ -1,7 +1,7 @@
 from fastapi import FastAPI
 from backend.database import create_db_and_tables
 from backend.routers import users, auth, patients, medical_reports
-from backend.initial_data import create_initial_users
+from backend.initial_data import create_initial_users_and_patients
 from fastapi.middleware.cors import CORSMiddleware
 
 app = FastAPI()
@@ -22,7 +22,7 @@ app.add_middleware(
 @app.on_event("startup")
 def on_startup():
     create_db_and_tables()
-    create_initial_users()
+    create_initial_users_and_patients()
 
 app.include_router(users.router, prefix="/api/v1", tags=["users"])
 app.include_router(auth.router, prefix="/api/v1/auth", tags=["auth"])
