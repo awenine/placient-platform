@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import { useForm } from 'react-hook-form'; // Import useForm
 
 interface Patient {
   id: number;
@@ -16,19 +17,20 @@ interface PatientListError {
   detail: string;
 }
 
+interface FilterFormData {
+  name: string;
+  gender: string;
+  minAge: string;
+  maxAge: string;
+}
+
 export default function PatientsListPage() {
   const [patients, setPatients] = useState<Patient[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
   
-  // State for the form inputs
-  const [searchName, setSearchName] = useState<string>('');
-  const [filterGender, setFilterGender] = useState<string>('');
-  const [filterMinAge, setFilterMinAge] = useState<string>('');
-  const [filterMaxAge, setFilterMaxAge] = useState<string>('');
-  
   // State for the active filters, which will trigger the useEffect
-  const [activeFilters, setActiveFilters] = useState({
+  const [activeFilters, setActiveFilters] = useState<FilterFormData>({
     name: '',
     gender: '',
     minAge: '',
@@ -40,6 +42,7 @@ export default function PatientsListPage() {
   const [totalCount, setTotalCount] = useState<number>(0);
   const navigate = useNavigate();
   const { isAuthenticated, userRole } = useAuth();
+  const { register, handleSubmit, reset } = useForm<FilterFormData>();
 
   useEffect(() => {
     if (!isAuthenticated || (userRole !== 'Doctor' && userRole !== 'Admin')) {
@@ -80,15 +83,9 @@ export default function PatientsListPage() {
     }
   };
 
-  const handleSearchSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
+  const handleSearchSubmit = (data: FilterFormData) => {
     setOffset(0); // Reset offset on new search/filter
-    setActiveFilters({ // Update activeFilters to trigger the fetch
-      name: searchName,
-      gender: filterGender,
-      minAge: filterMinAge,
-      maxAge: filterMaxAge,
-    });
+    setActiveFilters(data); // Update activeFilters to trigger the fetch
   };
 
   const handlePageChange = (newOffset: number) => {
@@ -114,7 +111,7 @@ export default function PatientsListPage() {
     }}>
       <h1 style={{ color: '#333', marginBottom: '20px' }}>Patient List</h1>
 
-      <form onSubmit={handleSearchSubmit} style={{
+      <form onSubmit={handleSubmit(handleSearchSubmit)} style={{
         backgroundColor: '#ffffff',
         padding: '20px',
         borderRadius: '8px',
@@ -127,13 +124,13 @@ export default function PatientsListPage() {
         gap: '15px'
       }}>
         <div>
-          <label htmlFor="searchName" style={{ display: 'block', marginBottom: '5px', color: '#555' }}>Search by Name:</label>
-          <input type="text" id="searchName" value={searchName} onChange={(e) => setSearchName(e.target.value)} 
+          <label htmlFor="name" style={{ display: 'block', marginBottom: '5px', color: '#555' }}>Search by Name:</label>
+          <input type="text" id="name" {...register('name')}
                  style={{ width: '100%', padding: '8px', border: '1px solid #ccc', borderRadius: '4px' }} />
         </div>
         <div>
-          <label htmlFor="filterGender" style={{ display: 'block', marginBottom: '5px', color: '#555' }}>Filter by Gender:</label>
-          <select id="filterGender" value={filterGender} onChange={(e) => setFilterGender(e.target.value)}
+          <label htmlFor="gender" style={{ display: 'block', marginBottom: '5px', color: '#555' }}>Filter by Gender:</label>
+          <select id="gender" {...register('gender')}
                   style={{ width: '100%', padding: '8px', border: '1px solid #ccc', borderRadius: '4px' }}>
             <option value="">All</option>
             <option value="Male">Male</option>
@@ -142,13 +139,13 @@ export default function PatientsListPage() {
           </select>
         </div>
         <div>
-          <label htmlFor="filterMinAge" style={{ display: 'block', marginBottom: '5px', color: '#555' }}>Min Age:</label>
-          <input type="number" id="filterMinAge" value={filterMinAge} onChange={(e) => setFilterMinAge(e.target.value)} 
+          <label htmlFor="minAge" style={{ display: 'block', marginBottom: '5px', color: '#555' }}>Min Age:</label>
+          <input type="number" id="minAge" {...register('minAge')}
                  style={{ width: '100%', padding: '8px', border: '1px solid #ccc', borderRadius: '4px' }} />
         </div>
         <div>
-          <label htmlFor="filterMaxAge" style={{ display: 'block', marginBottom: '5px', color: '#555' }}>Max Age:</label>
-          <input type="number" id="filterMaxAge" value={filterMaxAge} onChange={(e) => setFilterMaxAge(e.target.value)} 
+          <label htmlFor="maxAge" style={{ display: 'block', marginBottom: '5px', color: '#555' }}>Max Age:</label>
+          <input type="number" id="maxAge" {...register('maxAge')}
                  style={{ width: '100%', padding: '8px', border: '1px solid #ccc', borderRadius: '4px' }} />
         </div>
         <div style={{ gridColumn: '1 / -1', textAlign: 'right' }}>
