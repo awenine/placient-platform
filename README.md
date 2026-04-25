@@ -20,3 +20,19 @@ docker-compose up --build
 ### Migrating Types
 - running `npm run generate-api-types` will migrate types defined on the backend (by Pydantic) to the Typescript types on the frontend, at 1src/types/api.ts`
 - other types are derived from these via Zod, so will need updating via the bridge file, eg `src/types/schema.ts`
+
+## Usage
+
+- App comes pre-populated with 4 Users across 3 roles. 2 Doctors are added to show different medical reports for the same patient.
+- To log in as these users, use the following credentials:
+
+Role | email | password
+---------|----------|---------
+ Doctor (1) | `doctor@placient.com` | `doctor123`
+ Doctor (2) | `doctor2@placient.com` | `doctor456`
+ Pharmacist | `pharmacist@placient.com` | `pharma123`
+ Admin | `admin@placient.com` | `admin123`
+
+ ## System Design Document
+ 
+ - see the accompanying pdf `system-design.pdf` for an overview of the deployed system and technical choices made
