@@ -132,7 +132,7 @@ export default function AddPatientPage() {
             </div>
           )}
           {success && (
-            <div style={{ color: 'var(--action-primary)', marginBottom: '15px', textAlign: 'center' }}>
+            <div style={{ color: 'var(--action-accent)', marginBottom: '15px', textAlign: 'center' }}>
               {success}
             </div>
           )}
