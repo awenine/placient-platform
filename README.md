@@ -34,5 +34,5 @@ Role | email | password
  Admin | `admin@placient.com` | `admin123`
 
  ## System Design Document
- 
- - see the accompanying pdf `system-design.pdf` for an overview of the deployed system and technical choices made
+
+ - see the accompanying pdf `placient-system-design.pdf` for an overview of the deployed system and technical choices made
