@@ -20,10 +20,10 @@ interface AddMedicalReportError {
 
 export default function AddMedicalReportPage() {
   const navigate = useNavigate();
-  const { isAuthenticated, userRole, isLoadingAuth, userId, logout } = useAuth(); // Destructure userId and logout
+  const { isAuthenticated, userRole, isLoadingAuth, userId, logout } = useAuth(); 
   const [patientId, setPatientId] = useState<string>('');
   const [notes, setNotes] = useState<string>('');
-  const [consultationTime, setConsultationTime] = useState<string>(new Date().toISOString().slice(0, 16)); // Default to current time
+  const [consultationTime, setConsultationTime] = useState<string>(new Date().toISOString().slice(0, 16)); 
   const [prescriptions, setPrescriptions] = useState<PrescriptionForm[]>([{ medicine: '', dosage: '' }]);
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
@@ -31,12 +31,9 @@ export default function AddMedicalReportPage() {
   const [availablePatients, setAvailablePatients] = useState<{ id: number; name: string }[]>([]);
 
   useEffect(() => {
-    if (isLoadingAuth) { // Wait for auth to load
+    if (isLoadingAuth) { 
       return;
     }
-    console.log("AddMedicalReportPage - isAuthenticated:", isAuthenticated);
-    console.log("AddMedicalReportPage - userRole:", userRole);
-    console.log("AddMedicalReportPage - userId:", userId);
 
     if (!isAuthenticated || userRole !== 'Doctor') {
       navigate('/login');
@@ -106,7 +103,7 @@ export default function AddMedicalReportPage() {
 
     const medicalReportData: MedicalReportForm = {
       patient_id: parseInt(patientId),
-      author_id: userId, // Use actual userId from AuthContext
+      author_id: userId, 
       notes: notes,
       consultation_time: consultationTime,
     };
@@ -118,7 +115,7 @@ export default function AddMedicalReportPage() {
           'Content-Type': 'application/json',
         },
         body: JSON.stringify(medicalReportData),
-        credentials: 'include', // Include cookies with the request
+        credentials: 'include', 
       });
 
       if (!reportResponse.ok) {
@@ -135,7 +132,7 @@ export default function AddMedicalReportPage() {
           const prescriptionData = {
             patient_id: parseInt(patientId),
             report_id: newReportId,
-            prescribed_by_id: userId, // Use actual userId from AuthContext
+            prescribed_by_id: userId, 
             medicine: prescription.medicine,
             dosage: prescription.dosage,
           };
@@ -145,7 +142,7 @@ export default function AddMedicalReportPage() {
               'Content-Type': 'application/json',
             },
             body: JSON.stringify(prescriptionData),
-            credentials: 'include', // Include cookies with the request
+            credentials: 'include', 
           });
 
           if (!prescriptionResponse.ok) {

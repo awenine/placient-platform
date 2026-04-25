@@ -36,12 +36,9 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   };
 
   const checkAuthStatus = async () => {
-    console.log("AuthContext - checkAuthStatus running...");
     try {
       const response = await fetch('/api/v1/auth/verify-token', { credentials: 'include' });
-      console.log("AuthContext - verify-token response status:", response.status);
       const responseText = await response.text();
-      console.log("AuthContext - verify-token response text:", responseText);
 
       if (response.ok) {
         const data = JSON.parse(responseText);
@@ -49,7 +46,6 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         setUserRole(data.userRole);
         setUserId(data.userId);
         setUserName(data.userName);
-        console.log("AuthContext - Auth verified, userRole:", data.userRole);
       } else {
         console.error("AuthContext - Failed to verify token (non-OK response):", response.status, responseText);
         setIsAuthenticated(false);

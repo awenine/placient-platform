@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-import { useForm } from 'react-hook-form'; // Import useForm
+import { useForm } from 'react-hook-form'; 
 
 interface Patient {
   id: number;
@@ -29,7 +29,6 @@ export default function PatientsListPage() {
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
   
-  // State for the active filters, which will trigger the useEffect
   const [activeFilters, setActiveFilters] = useState<FilterFormData>({
     name: '',
     gender: '',
@@ -166,9 +165,9 @@ export default function PatientsListPage() {
         </div>
       </form>
 
-      {/* Dedicated, constant-sized loading area */}
+      {/* Dedicated, constant-sized loading area - meant for loading message but currently empty */}
       <div style={{ minHeight: '24px', marginBottom: '10px', width: '100%', maxWidth: '800px', textAlign: 'center' }}>
-        {loading && <span style={{ color: 'var(--primary-ui)', fontWeight: 'bold' }}>Loading patients...</span>}
+        {loading && <span style={{ color: 'var(--primary-ui)', fontWeight: 'bold' }}></span>}
       </div>
 
       <div style={{

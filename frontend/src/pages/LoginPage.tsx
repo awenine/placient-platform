@@ -19,12 +19,10 @@ export default function LoginPage() {
   useEffect(() => {
     if (location.state?.message) {
       setError(location.state.message);
-      // Clear the state so it doesn't stay on refresh
       navigate('/login', { replace: true, state: {} });
     }
   }, [location.state, navigate]);
 
-  // Only redirect if authenticated AND there's no incoming error message we need to display
   if (isAuthenticated && !location.state?.message && !error) {
     return <Navigate to="/" />;
   }
@@ -43,13 +41,11 @@ export default function LoginPage() {
           username: data.email,
           password: data.password,
         }).toString(),
-        credentials: 'include', // Include cookies with the request
+        credentials: 'include', 
       });
 
       if (!response.ok) {
         const errorText = await response.text();
-        console.log("Login failed response status:", response.status);
-        console.log("Login failed response text:", errorText);
         let errorDetail = 'Login failed';
         try {
           const errorData: LoginError = JSON.parse(errorText);
@@ -61,10 +57,8 @@ export default function LoginPage() {
       }
 
       const responseData = await response.json();
-      console.log("Login successful response status:", response.status);
-      console.log("Login successful response data:", responseData);
       login(responseData.access_token);
-      navigate('/'); // Redirect to home page after successful login
+      navigate('/'); 
     } catch (err: any) {
       setError(err.message || 'An unexpected error occurred');
     } finally {

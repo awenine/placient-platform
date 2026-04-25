@@ -4,11 +4,11 @@ import { useAuth } from '../context/AuthContext';
 
 interface PatientForm {
   name: string;
-  dob: string; // YYYY-MM-DD
+  dob: string; 
   gender: string;
   address: string;
   email: string;
-  doctor_id?: number; // Optional, for assigning a doctor
+  doctor_id?: number; 
 }
 
 interface PatientCreateError {
@@ -32,7 +32,7 @@ export default function AddPatientPage() {
   // Redirect if not authenticated or not a doctor
   if (!isAuthenticated || userRole !== 'Doctor') {
     navigate('/login');
-    return null; // Prevent rendering the component
+    return null; 
   }
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
@@ -55,7 +55,7 @@ export default function AddPatientPage() {
           'Content-Type': 'application/json',
         },
         body: JSON.stringify(formData),
-        credentials: 'include', // Include cookies with the request
+        credentials: 'include', 
       });
 
       if (response.status === 401) {
