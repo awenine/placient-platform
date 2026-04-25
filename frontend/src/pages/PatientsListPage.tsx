@@ -1,40 +1,19 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-import { useForm } from 'react-hook-form'; 
+import { useForm } from 'react-hook-form';
+import type { components, operations } from '../types/api';
 
-interface Patient {
-  id: number;
-  name: string;
-  dob: string;
-  gender: string;
-  address: string;
-  email: string;
-  created_at: string;
-}
-
-interface PatientListError {
-  detail: string;
-}
-
-interface FilterFormData {
-  name: string;
-  gender: string;
-  minAge: string;
-  maxAge: string;
-}
+type Patient = components['schemas']['PatientResponse'];
+type PatientListError = components['schemas']['HTTPValidationError'];
+type FilterFormData = operations['read_patients_api_v1_patients_get']['parameters']['query'];
 
 export default function PatientsListPage() {
   const [patients, setPatients] = useState<Patient[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
   
-  const [activeFilters, setActiveFilters] = useState<FilterFormData>({
-    name: '',
-    gender: '',
-    minAge: '',
-    maxAge: '',
-  });
+  const [activeFilters, setActiveFilters] = useState<FilterFormData>({});
   
   const [offset, setOffset] = useState<number>(0);
   const [limit, setLimit] = useState<number>(10);

@@ -16,3 +16,19 @@ export const LoginSchema = z.object({
   password: z.string().min(1, "Password is required"),
 });
 export type LoginData = z.infer<typeof LoginSchema>;
+
+// Schema for a single prescription within the Medical Report form
+export const PrescriptionFormSchema = z.object({
+  medicine: z.string().min(1, "Medicine name is required"),
+  dosage: z.string().min(1, "Dosage is required"),
+});
+export type PrescriptionFormData = z.infer<typeof PrescriptionFormSchema>;
+
+// Schema for the Add Medical Report form
+export const MedicalReportFormSchema = z.object({
+  patientId: z.string().min(1, "Patient selection is required").refine(val => !isNaN(parseInt(val)), "Invalid Patient ID"),
+  notes: z.string().min(10, "Notes must be at least 10 characters"),
+  consultationTime: z.string().min(1, "Consultation time is required"), // Further date-time validation can be added
+  prescriptions: z.array(PrescriptionFormSchema).optional(),
+});
+export type MedicalReportFormData = z.infer<typeof MedicalReportFormSchema>;

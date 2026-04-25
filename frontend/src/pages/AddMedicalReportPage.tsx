@@ -1,51 +1,62 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import { useForm, useFieldArray } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import {
+  MedicalReportFormSchema,
+  PrescriptionFormSchema,
+} from '../types/schemas';
+import  type{ MedicalReportFormData } from '../types/schemas';
+import type { components } from '../types/api';
 
-interface MedicalReportForm {
-  patient_id: number;
-  author_id: number; 
-  notes: string;
-  consultation_time: string; // ISO 8601 string
-}
-
-interface PrescriptionForm {
-  medicine: string;
-  dosage: string;
-}
-
-interface AddMedicalReportError {
-  detail: string;
-}
+type MedicalReportCreate = components['schemas']['MedicalReportCreate'];
+type PrescriptionCreate = components['schemas']['PrescriptionCreate'];
+type AddMedicalReportError = components['schemas']['HTTPValidationError'];
 
 export default function AddMedicalReportPage() {
   const navigate = useNavigate();
-  const { isAuthenticated, userRole, isLoadingAuth, userId, logout } = useAuth(); 
-  const [patientId, setPatientId] = useState<string>('');
-  const [notes, setNotes] = useState<string>('');
-  const [consultationTime, setConsultationTime] = useState<string>(new Date().toISOString().slice(0, 16)); 
-  const [prescriptions, setPrescriptions] = useState<PrescriptionForm[]>([{ medicine: '', dosage: '' }]);
+  const { isAuthenticated, userRole, isLoadingAuth, userId, logout } = useAuth();
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
-  const [isLoading, setIsLoading] = useState<boolean>(false);
   const [availablePatients, setAvailablePatients] = useState<{ id: number; name: string }[]>([]);
 
+  const {
+    register,
+    control,
+    handleSubmit,
+    formState: { errors, isSubmitting },
+    reset,
+  } = useForm<MedicalReportFormData>({
+    resolver: zodResolver(MedicalReportFormSchema),
+    defaultValues: {
+      patientId: '',
+      notes: '',
+      consultationTime: new Date().toISOString().slice(0, 16),
+      prescriptions: [{ medicine: '', dosage: '' }],
+    },
+  });
+
+  const { fields, append, remove } = useFieldArray({
+    control,
+    name: 'prescriptions',
+  });
+
   useEffect(() => {
-    if (isLoadingAuth) { 
+    if (isLoadingAuth) {
       return;
     }
-
     if (!isAuthenticated || userRole !== 'Doctor') {
       navigate('/login');
     } else {
       fetchAvailablePatients();
     }
-  }, [isAuthenticated, userRole, isLoadingAuth, navigate, userId]);
+  }, [isAuthenticated, userRole, isLoadingAuth, navigate]);
 
   const fetchAvailablePatients = async () => {
     try {
       const response = await fetch('/api/v1/patients?limit=9999', { credentials: 'include' });
-      
+
       if (response.status === 401) {
         logout("Session expired");
         return;
@@ -53,7 +64,8 @@ export default function AddMedicalReportPage() {
 
       if (!response.ok) {
         const errorData = await response.json();
-        throw new Error(errorData.detail || 'Failed to fetch patients for dropdown');
+        // @ts-ignore
+        throw new Error(errorData.detail?.[0]?.msg || 'Failed to fetch patients for dropdown');
       }
       const data = await response.json();
       setAvailablePatients(data.patients.map((p: any) => ({ id: p.id, name: p.name })));
@@ -63,49 +75,20 @@ export default function AddMedicalReportPage() {
     }
   };
 
-  const handleAddPrescriptionField = () => {
-    setPrescriptions([...prescriptions, { medicine: '', dosage: '' }]);
-  };
-
-  const handleRemovePrescriptionField = (index: number) => {
-    const newPrescriptions = [...prescriptions];
-    newPrescriptions.splice(index, 1);
-    setPrescriptions(newPrescriptions);
-  };
-
-  const handlePrescriptionChange = (
-    index: number,
-    e: React.ChangeEvent<HTMLInputElement>
-  ) => {
-    const newPrescriptions = [...prescriptions];
-    // @ts-ignore
-    newPrescriptions[index][e.target.name] = e.target.value;
-    setPrescriptions(newPrescriptions);
-  };
-
-  const handleSubmit = async (event: React.FormEvent) => {
-    event.preventDefault();
+  const onSubmit = async (data: MedicalReportFormData) => {
     setError(null);
     setSuccess(null);
-    setIsLoading(true);
 
-    if (!patientId || !notes || !consultationTime) {
-      setError("Please fill in all required fields.");
-      setIsLoading(false);
-      return;
-    }
-    
     if (userId === null) {
       setError("User ID not found. Please log in again.");
-      setIsLoading(false);
       return;
     }
 
-    const medicalReportData: MedicalReportForm = {
-      patient_id: parseInt(patientId),
-      author_id: userId, 
-      notes: notes,
-      consultation_time: consultationTime,
+    const medicalReportData: MedicalReportCreate = {
+      patient_id: parseInt(data.patientId),
+      author_id: userId,
+      notes: data.notes,
+      consultation_time: data.consultationTime,
     };
 
     try {
@@ -115,26 +98,33 @@ export default function AddMedicalReportPage() {
           'Content-Type': 'application/json',
         },
         body: JSON.stringify(medicalReportData),
-        credentials: 'include', 
+        credentials: 'include',
       });
+
+      if (reportResponse.status === 401) {
+        logout("Session expired");
+        return;
+      }
 
       if (!reportResponse.ok) {
         const errorData: AddMedicalReportError = await reportResponse.json();
-        throw new Error(errorData.detail || 'Failed to add medical report');
+        // @ts-ignore
+        throw new Error(errorData.detail?.[0]?.msg || 'Failed to add medical report');
       }
 
       const newReport = await reportResponse.json();
       const newReportId = newReport.id;
 
       // Submit prescriptions if any
-      for (const prescription of prescriptions) {
+      for (const prescription of data.prescriptions || []) {
         if (prescription.medicine && prescription.dosage) {
-          const prescriptionData = {
-            patient_id: parseInt(patientId),
+          const prescriptionData: PrescriptionCreate = {
+            patient_id: parseInt(data.patientId),
             report_id: newReportId,
-            prescribed_by_id: userId, 
+            prescribed_by_id: userId,
             medicine: prescription.medicine,
             dosage: prescription.dosage,
+            status: components['schemas']['PrescriptionStatus']['Pending'], // Default to Pending
           };
           const prescriptionResponse = await fetch('/api/v1/prescriptions', {
             method: 'POST',
@@ -142,26 +132,26 @@ export default function AddMedicalReportPage() {
               'Content-Type': 'application/json',
             },
             body: JSON.stringify(prescriptionData),
-            credentials: 'include', 
+            credentials: 'include',
           });
 
           if (!prescriptionResponse.ok) {
             const errorData: AddMedicalReportError = await prescriptionResponse.json();
-            throw new Error(errorData.detail || 'Failed to add one or more prescriptions');
+            // @ts-ignore
+            throw new Error(errorData.detail?.[0]?.msg || 'Failed to add one or more prescriptions');
           }
         }
       }
 
       setSuccess(`Medical report (ID: ${newReportId}) and associated prescriptions added successfully!`);
-      // Clear form
-      setPatientId('');
-      setNotes('');
-      setConsultationTime(new Date().toISOString().slice(0, 16));
-      setPrescriptions([{ medicine: '', dosage: '' }]);
+      reset({
+        patientId: '',
+        notes: '',
+        consultationTime: new Date().toISOString().slice(0, 16),
+        prescriptions: [{ medicine: '', dosage: '' }],
+      });
     } catch (err: any) {
       setError(err.message || 'An unexpected error occurred');
-    } finally {
-      setIsLoading(false);
     }
   };
 
@@ -187,32 +177,35 @@ export default function AddMedicalReportPage() {
         maxWidth: '700px'
       }}>
         <h1 style={{ textAlign: 'center', color: 'var(--text-primary)', marginBottom: '30px' }}>Add Medical Report & Prescription</h1>
-        <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column' }}>
+        <form onSubmit={handleSubmit(onSubmit)} style={{ display: 'flex', flexDirection: 'column' }}>
           
           <div style={{ marginBottom: '15px' }}>
             <label htmlFor="patientId" style={{ display: 'block', marginBottom: '5px', color: 'var(--text-secondary)' }}>Select Patient:</label>
-            <select id="patientId" value={patientId} onChange={(e) => setPatientId(e.target.value)} required
+            <select id="patientId" {...register('patientId')}
                     style={{ width: '100%', padding: '10px', border: '1px solid var(--text-secondary)', borderRadius: '4px', boxSizing: 'border-box' }}>
               <option value="">-- Select a Patient --</option>
               {availablePatients.map(p => <option key={p.id} value={p.id}>{p.name} (ID: {p.id})</option>)}
             </select>
+            {errors.patientId && <p style={{ color: 'var(--action-destructive)', fontSize: '0.8rem', marginTop: '4px' }}>{errors.patientId.message}</p>}
           </div>
 
           <div style={{ marginBottom: '15px' }}>
             <label htmlFor="notes" style={{ display: 'block', marginBottom: '5px', color: 'var(--text-secondary)' }}>Notes:</label>
-            <textarea id="notes" value={notes} onChange={(e) => setNotes(e.target.value)} required rows={5}
+            <textarea id="notes" {...register('notes')} rows={5}
                       style={{ width: '100%', padding: '10px', border: '1px solid var(--text-secondary)', borderRadius: '4px', boxSizing: 'border-box' }}></textarea>
+            {errors.notes && <p style={{ color: 'var(--action-destructive)', fontSize: '0.8rem', marginTop: '4px' }}>{errors.notes.message}</p>}
           </div>
 
           <div style={{ marginBottom: '20px' }}>
             <label htmlFor="consultationTime" style={{ display: 'block', marginBottom: '5px', color: 'var(--text-secondary)' }}>Consultation Time:</label>
-            <input type="datetime-local" id="consultationTime" value={consultationTime} onChange={(e) => setConsultationTime(e.target.value)} required
+            <input type="datetime-local" id="consultationTime" {...register('consultationTime')}
                    style={{ width: '100%', padding: '10px', border: '1px solid var(--text-secondary)', borderRadius: '4px', boxSizing: 'border-box' }} />
+            {errors.consultationTime && <p style={{ color: 'var(--action-destructive)', fontSize: '0.8rem', marginTop: '4px' }}>{errors.consultationTime.message}</p>}
           </div>
 
           <h2 style={{ color: 'var(--text-primary)', marginTop: '20px', marginBottom: '15px' }}>Prescriptions (Optional)</h2>
-          {prescriptions.map((prescription, index) => (
-            <div key={index} style={{ 
+          {fields.map((field, index) => (
+            <div key={field.id} style={{ 
               border: '1px dashed var(--text-secondary)', 
               padding: '15px', 
               borderRadius: '4px', 
@@ -220,17 +213,19 @@ export default function AddMedicalReportPage() {
               backgroundColor: 'var(--background-main)'
             }}>
               <div style={{ marginBottom: '10px' }}>
-                <label htmlFor={`medicine-${index}`} style={{ display: 'block', marginBottom: '5px', color: 'var(--text-secondary)' }}>Medicine:</label>
-                <input type="text" id={`medicine-${index}`} name="medicine" value={prescription.medicine} onChange={(e) => handlePrescriptionChange(index, e)} 
+                <label htmlFor={`prescriptions.${index}.medicine`} style={{ display: 'block', marginBottom: '5px', color: 'var(--text-secondary)' }}>Medicine:</label>
+                <input type="text" id={`prescriptions.${index}.medicine`} {...register(`prescriptions.${index}.medicine` as const)}
                        style={{ width: '100%', padding: '8px', border: '1px solid var(--text-secondary)', borderRadius: '4px' }} />
+                {errors.prescriptions?.[index]?.medicine && <p style={{ color: 'var(--action-destructive)', fontSize: '0.8rem', marginTop: '4px' }}>{errors.prescriptions[index]?.medicine?.message}</p>}
               </div>
               <div style={{ marginBottom: '10px' }}>
-                <label htmlFor={`dosage-${index}`} style={{ display: 'block', marginBottom: '5px', color: 'var(--text-secondary)' }}>Dosage:</label>
-                <input type="text" id={`dosage-${index}`} name="dosage" value={prescription.dosage} onChange={(e) => handlePrescriptionChange(index, e)} 
+                <label htmlFor={`prescriptions.${index}.dosage`} style={{ display: 'block', marginBottom: '5px', color: 'var(--text-secondary)' }}>Dosage:</label>
+                <input type="text" id={`prescriptions.${index}.dosage`} {...register(`prescriptions.${index}.dosage` as const)}
                        style={{ width: '100%', padding: '8px', border: '1px solid var(--text-secondary)', borderRadius: '4px' }} />
+                {errors.prescriptions?.[index]?.dosage && <p style={{ color: 'var(--action-destructive)', fontSize: '0.8rem', marginTop: '4px' }}>{errors.prescriptions[index]?.dosage?.message}</p>}
               </div>
-              {prescriptions.length > 1 && (
-                <button type="button" onClick={() => handleRemovePrescriptionField(index)}
+              {fields.length > 1 && (
+                <button type="button" onClick={() => remove(index)}
                         style={{
                           backgroundColor: 'var(--action-destructive)',
                           color: 'var(--background-main)',
@@ -245,7 +240,7 @@ export default function AddMedicalReportPage() {
               )}
             </div>
           ))}
-          <button type="button" onClick={handleAddPrescriptionField}
+          <button type="button" onClick={() => append({ medicine: '', dosage: '' })}
                   style={{
                     backgroundColor: 'var(--primary-ui)',
                     color: 'var(--background-main)',
@@ -271,17 +266,17 @@ export default function AddMedicalReportPage() {
           )}
           <button 
             type="submit" 
-            disabled={isLoading} 
+            disabled={isSubmitting} 
             style={{ 
-              backgroundColor: isLoading ? 'var(--action-accent)' : 'var(--action-primary)', 
+              backgroundColor: isSubmitting ? 'var(--action-accent)' : 'var(--action-primary)', 
               color: 'var(--text-primary)', 
               padding: '12px 20px', 
               border: 'none', 
               borderRadius: '4px', 
-              cursor: isLoading ? 'not-allowed' : 'pointer', 
+              cursor: isSubmitting ? 'not-allowed' : 'pointer', 
               fontSize: '16px' 
             }}>
-            {isLoading ? 'Submitting...' : 'Submit Report & Prescriptions'}
+            {isSubmitting ? 'Submitting...' : 'Submit Report & Prescriptions'}
           </button>
         </form>
       </div>

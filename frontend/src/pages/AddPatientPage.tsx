@@ -3,8 +3,9 @@ import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { PatientCreateSchema, PatientCreateData } from '../types/schemas';
-import { components } from '../types/api';
+import { PatientCreateSchema } from '../types/schemas';
+import type { PatientCreateData } from '../types/schemas';
+import type { components } from '../types/api';
 
 type PatientCreate = components['schemas']['PatientCreate'];
 type PatientCreateError = components['schemas']['HTTPValidationError'];

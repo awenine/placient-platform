@@ -2,34 +2,36 @@ import React, { useState, useEffect } from 'react';
 import { useNavigate, Navigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { LoginSchema } from '../types/schemas';
+import type { LoginData } from '../types/schemas';
+import type { components } from '../types/api';
 
-interface LoginError {
-  detail: string;
-}
+type LoginError = components['schemas']['HTTPValidationError'];
 
 export default function LoginPage() {
   const [error, setError] = useState<string | null>(null);
-  const [isLoading, setIsLoading] = useState<boolean>(false);
   const navigate = useNavigate();
   const location = useLocation();
   const { login, isAuthenticated } = useAuth();
   
-  const { register, handleSubmit } = useForm();
+  const { register, handleSubmit, formState: { errors, isSubmitting } } = useForm<LoginData>({
+    resolver: zodResolver(LoginSchema),
+  });
 
   useEffect(() => {
     if (location.state?.message) {
       setError(location.state.message);
       navigate('/login', { replace: true, state: {} });
     }
-  }, [location.state, navigate]);
+  }, [location, navigate]);
 
-  if (isAuthenticated && !location.state?.message && !error) {
+  if (isAuthenticated && !error) {
     return <Navigate to="/" />;
   }
 
-  const onSubmit = async (data: any) => {
+  const onSubmit = async (data: LoginData) => {
     setError(null);
-    setIsLoading(true);
 
     try {
       const response = await fetch('/api/v1/auth/token', {
@@ -41,7 +43,7 @@ export default function LoginPage() {
           username: data.email,
           password: data.password,
         }).toString(),
-        credentials: 'include', 
+        credentials: 'include',
       });
 
       if (!response.ok) {
@@ -49,20 +51,19 @@ export default function LoginPage() {
         let errorDetail = 'Login failed';
         try {
           const errorData: LoginError = JSON.parse(errorText);
-          errorDetail = errorData.detail || errorDetail;
+          // @ts-ignore
+          errorDetail = errorData.detail?.[0]?.msg || errorData.detail || errorDetail;
         } catch (parseError) {
-          console.error("Failed to parse error response as JSON", parseError);
+          // Keep the generic error if parsing fails
         }
         throw new Error(errorDetail);
       }
 
       const responseData = await response.json();
       login(responseData.access_token);
-      navigate('/'); 
+      navigate('/');
     } catch (err: any) {
       setError(err.message || 'An unexpected error occurred');
-    } finally {
-      setIsLoading(false);
     }
   };
 
@@ -94,7 +95,7 @@ export default function LoginPage() {
             <input
               type="email"
               id="email"
-              {...register("email", { required: true })}
+              {...register("email")}
               style={{ 
                 width: '100%', 
                 padding: '10px', 
@@ -103,13 +104,14 @@ export default function LoginPage() {
                 boxSizing: 'border-box' 
               }}
             />
+            {errors.email && <p style={{ color: 'var(--action-destructive)', fontSize: '0.8rem', marginTop: '4px' }}>{errors.email.message}</p>}
           </div>
           <div style={{ marginBottom: '20px' }}>
             <label htmlFor="password" style={{ display: 'block', marginBottom: '5px', color: 'var(--text-secondary)' }}>Password:</label>
             <input
               type="password"
               id="password"
-              {...register("password", { required: true })}
+              {...register("password")}
               style={{ 
                 width: '100%', 
                 padding: '10px', 
@@ -118,6 +120,7 @@ export default function LoginPage() {
                 boxSizing: 'border-box' 
               }}
             />
+            {errors.password && <p style={{ color: 'var(--action-destructive)', fontSize: '0.8rem', marginTop: '4px' }}>{errors.password.message}</p>}
           </div>
           {error && (
             <div style={{ color: 'var(--action-destructive)', marginBottom: '15px', textAlign: 'center' }}>
@@ -126,17 +129,17 @@ export default function LoginPage() {
           )}
           <button 
             type="submit" 
-            disabled={isLoading} 
+            disabled={isSubmitting} 
             style={{ 
-              backgroundColor: isLoading ? 'var(--action-accent)' : 'var(--action-primary)', 
+              backgroundColor: isSubmitting ? 'var(--action-accent)' : 'var(--action-primary)', 
               color: 'var(--text-primary)', 
               padding: '12px 20px', 
               border: 'none', 
               borderRadius: '4px', 
-              cursor: isLoading ? 'not-allowed' : 'pointer', 
+              cursor: isSubmitting ? 'not-allowed' : 'pointer', 
               fontSize: '16px' 
             }}>
-            {isLoading ? 'Logging in...' : 'Login'}
+            {isSubmitting ? 'Logging in...' : 'Login'}
           </button>
         </form>
       </div>
