@@ -17,6 +17,9 @@ export const LoginSchema = z.object({
 });
 export type LoginData = z.infer<typeof LoginSchema>;
 
+export const PrescriptionStatusSchema = z.enum(["Pending", "Dispensed"]);
+export type PrescriptionStatus = z.infer<typeof PrescriptionStatusSchema>;
+
 // Schema for a single prescription within the Medical Report form
 export const PrescriptionFormSchema = z.object({
   medicine: z.string().min(1, "Medicine name is required"),

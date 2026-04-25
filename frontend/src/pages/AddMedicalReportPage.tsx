@@ -124,7 +124,7 @@ export default function AddMedicalReportPage() {
             prescribed_by_id: userId,
             medicine: prescription.medicine,
             dosage: prescription.dosage,
-            status: components['schemas']['PrescriptionStatus']['Pending'], // Default to Pending
+            status: "Pending", // Directly use the string literal 'Pending'
           };
           const prescriptionResponse = await fetch('/api/v1/prescriptions', {
             method: 'POST',
